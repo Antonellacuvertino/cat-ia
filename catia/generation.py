@@ -4,10 +4,19 @@ import os
 import re
 
 import httpx
+from pydantic import ValidationError
 
 from .config import ROOT
 from .schemas import Decision
 from .telemetry import annotate, traced
+
+
+class GenerationTruncated(ValueError):
+    """El proveedor informa agotamiento de salida; no se intenta completar JSON por adivinación."""
+
+
+class InvalidModelOutput(ValueError):
+    """Error de contrato sin copiar a la traza el contenido bruto generado."""
 
 
 def build_messages(ticket, hits, version, memory=None):
@@ -40,15 +49,20 @@ class OllamaGenerator:
         """Restringe las citas a opciones del contexto y devuelve decisión y uso de tokens."""
         # El mismo contrato de Python se convierte en restricciones para la generación.
         schema = Decision.model_json_schema()
+        # Pedir un borrador breve reduce presión sobre el presupuesto, sin prometer
+        # que el proveedor siempre respetará maxLength. Se valida de nuevo al recibir.
+        for field, limit in [('summary',220), ('suggested_reply',650), ('justification',300)]:
+            schema['properties'][field]['maxLength'] = limit
+        schema['properties']['citations']['maxItems'] = 2
         if hits:
             schema["properties"]["citations"]["minItems"] = 1
             # El modelo elige evidencia; el esquema limita las opciones a
             # identificadores y extractos reales. No certifica respaldo semántico.
             choices = []
             for hit in hits:
-                quotes = [s for s in re.split(r"(?<=[.!?])\s+", hit["text"]) if 12 <= len(s) <= 1200]
+                quotes = [s for s in re.split(r"(?<=[.!?])\s+", hit["text"]) if 12 <= len(s) <= 320]
                 if not quotes:
-                    quotes = [hit["text"][:1200]]
+                    quotes = [hit["text"][:320]]
                 # Cada alternativa vincula un ID concreto con citas de ese mismo fragmento.
                 choices.append({"type": "object", "properties": {
                     "source_id": {"type": "string", "const": hit["id"]},
@@ -60,15 +74,21 @@ class OllamaGenerator:
         response = httpx.post(self.url + "/api/chat", json={
             "model": self.model, "messages": build_messages(ticket, hits, version, memory),
             "stream": False, "format": schema,
-            "options": {"temperature": 0, "num_predict": 1100, "num_ctx": 4096},
+            "options": {"temperature": 0, "num_predict": 1100, "num_ctx": 8192},
         }, timeout=120)
         response.raise_for_status()
         data = response.json()
         annotate(tokens_in=data.get('prompt_eval_count'), tokens_out=data.get('eval_count'))
+        annotate(done_reason=data.get('done_reason'), output_budget=1100)
+        if data.get('done_reason') == 'length':
+            raise GenerationTruncated('El modelo agotó el presupuesto de salida. No se guardó el borrador; reduce el alcance de la consulta o revisa la configuración.')
         # JSON válido es solo el primer control. tools.py comprobará después que las
         # citas pertenezcan al contexto y que pasen la regla de coherencia temática.
         # Validar otra vez detecta salidas que no respetan el contrato del proyecto.
-        decision = Decision.model_validate_json(data["message"]["content"])
+        try:
+            decision = Decision.model_validate_json(data['message']['content'])
+        except (ValidationError, KeyError, TypeError) as exc:
+            raise InvalidModelOutput('Salida incompleta o incompatible con el contrato JSON; no se acepta el borrador. Un EOF por sí solo no prueba agotamiento de tokens.') from None
         return decision, {"input_tokens": data.get("prompt_eval_count"),
                           "output_tokens": data.get("eval_count")}
 
@@ -83,13 +103,19 @@ class DemoGenerator:
         text = ticket.lower()
         if memory and not any(w in text for w in ["factur", "cobro", "plan", "precio", "firefox", "vpn", "phishing"]):
             text += " " + " ".join(memory.get("recent_user_messages", [])).lower()
-        if any(w in text for w in ["factur", "cobro", "cobraron", "cargo", "pago"]):
+        from .guardrails import intent_topics
+        intent = intent_topics(text)
+        if intent == {'commercial'}:
+            category = 'Dudas Comerciales'
+        elif 'security' in intent:
+            category = 'Soporte Técnico'
+        elif any(w in text for w in ["factur", "cobro", "cobraron", "cargo", "pago"]):
             category = "Facturación"
-        elif any(w in text for w in ["precio", "plan", "cotiz", "contratar", "comercial"]):
+        elif 'commercial' in intent:
             category = "Dudas Comerciales"
         elif any(w in text for w in ["sugier", "sugerencia", "propongo", "mejora"]):
             category = "Sugerencias"
-        elif any(w in text for w in ["firefox", "vpn", "acceso", "contraseña", "error", "internet", "correo", "phishing", "portal"]):
+        elif intent & {'vpn', 'security', 'browser', 'access'} or any(w in text for w in ["firefox", "vpn", "acceso", "contraseña", "error", "internet", "correo", "phishing", "portal"]):
             category = "Soporte Técnico"
         else:
             category = "No determinado"

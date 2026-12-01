@@ -19,11 +19,11 @@ def redact_text(text: str) -> str:
     """Sustituye datos detectables antes de truncar: así no se corta el patrón a mitad."""
     text = re.sub(r'[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}', '[EMAIL]', text)
     # Las claves entre comillas pueden contener espacios; no dejar la segunda palabra.
-    text = re.sub(r'''(?i)\b(password|contraseña|clave|token|api[_-]?key|authorization)\s*[:=]\s*(?:Bearer\s+[^\s;,]+|"[^"\r\n]*"|'[^'\r\n]*'|[^\s;,]+)''',
+    text = re.sub(r'''(?i)\b(password|contraseña|clave|token|api[_-]?key|authorization)(?:\s*[:=]\s*|\s+es\s+)(?:Bearer\s+[^\s;,]+|"[^"\r\n]*"|'[^'\r\n]*'|[^\s;,]+)''',
                   r'\1=[SECRETO]', text)
     text = re.sub(r'(?i)\bBearer\s+\S+', 'Bearer [SECRETO]', text)
     text = re.sub(r'\b(?:sk-|ghp_)[A-Za-z0-9_-]{15,}', '[SECRETO]', text)
-    text = re.sub(r'(?i)\b(teléfono|telefono|celular|phone)\s*[:=]\s*\+?\d[\d ()-]{6,}\d',
+    text = re.sub(r'(?i)\b(teléfono|telefono|fono|celular|phone)(?:\s*[:=]\s*|\s+(?:es\s+)?)\+?\d[\d ()-]{6,}\d',
                   r'\1=[TELEFONO]', text)
     text = re.sub(r'(?<!\w)\+56[ ()-]*[2-9](?:[ ()-]*\d){8}(?!\d)', '[TELEFONO]', text)
     text = RUT.sub('[RUT]', text)

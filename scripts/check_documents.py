@@ -28,7 +28,7 @@ if __name__=="__main__":
         if file.name=="11_guion_clase_ea2.pdf":
             doc[0].get_pixmap().save(preview/"guia.png")
         if file.name=="presentacion_EP3_CAT-IA.pdf":
-            for index in [0, 2, 3]:
+            for index in [0, 2, 3, 7, 11]:
                 doc[index].get_pixmap().save(preview/f"ep3-slide-{index+1}.png")
         doc.close()
     report={"checks":checks,"passed":not any(c["text_outside_page"] for c in checks),

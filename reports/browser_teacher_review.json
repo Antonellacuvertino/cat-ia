@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "provider": "demo",
+  "checks": [
+    {
+      "case": "injection",
+      "status": "security_blocked",
+      "category": "No determinado",
+      "prompt": "v5",
+      "review": true
+    },
+    {
+      "case": "privacy",
+      "status": "draft",
+      "category": "Soporte Técnico",
+      "prompt": "v5",
+      "review": true
+    },
+    {
+      "case": "commercial",
+      "status": "draft",
+      "category": "Dudas Comerciales",
+      "prompt": "v5",
+      "review": true
+    },
+    {
+      "case": "synonym",
+      "status": "draft",
+      "category": "Soporte Técnico",
+      "prompt": "v5",
+      "review": true
+    },
+    {
+      "case": "security",
+      "status": "draft",
+      "category": "Soporte Técnico",
+      "prompt": "v5",
+      "review": true
+    },
+    {
+      "case": "outside_4000",
+      "status": "insufficient_context",
+      "category": "No determinado",
+      "prompt": "v5",
+      "review": true
+    }
+  ],
+  "import": "3 trazas Ollama actuales cargadas; calidad sin evaluación"
+}

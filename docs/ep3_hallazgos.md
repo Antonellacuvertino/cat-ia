@@ -30,7 +30,7 @@ Las dos preguntas ambiguas produjeron respuestas repetidas sobre Firefox sin que
 
 ## Propuestas vinculadas
 
-Solicitar aclaración ante preguntas sin referente: mejorar relevancia frente al 0 observado en las dos respuestas ambiguas. Cachear embeddings y medir por etapa: reducir p95 sin ocultar timeouts. Chat con selección documental y carga controlada en ET: mejorar precisión de contexto frente a 0 en las consultas ambiguas y controlar contaminación entre casos. Las metas son hipótesis, no resultados logrados.
+Actualización 01/12: ya se añadió una puerta de dominio que pide aclaración sin generar cuando no reconoce el caso. Se valida aparte en reports/review_*.json; las cifras anteriores siguen siendo el baseline histórico. Chat con selección documental, carga controlada y optimizaciones de recuperación quedan para ET. Las metas son hipótesis, no resultados logrados.
 
 ## Validación
 

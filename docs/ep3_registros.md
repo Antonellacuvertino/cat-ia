@@ -16,7 +16,9 @@ El decorador catia/telemetry.py registra latencia inclusive mediante perf_counte
 
 generation_ms ahora se acumula en finally alrededor de la generación, antes de validar citas/tema. No incluye escritura posterior. Un rechazo no convierte la inferencia consumida en cero.
 
-Después de buscar, ReAct puede elegir consultar SLA o redactar; la prioridad final se calcula siempre mediante política determinista. Hay máximo tres herramientas y no se repiten. La ventana persiste tres intercambios por session_id; la consulta de b?squeda incorpora los dos mensajes humanos m?s recientes; no se añade una clase de memoria obsoleta solo por su nombre. La detección temática sigue siendo heurística y no garantiza continuidad ilimitada.
+Después de buscar, ReAct puede elegir consultar SLA o redactar; la prioridad final se calcula siempre mediante política determinista. Hay máximo tres herramientas y no se repiten. La ventana persiste tres intercambios por session_id; la búsqueda incorpora hasta tres antecedentes del segmento temático reciente. No se añade una clase de memoria obsoleta solo por su nombre. La detección temática sigue siendo heurística y no garantiza continuidad ilimitada.
+
+Actualización docente: `guard.input` registra el bloqueo previo de instrucciones conocidas; `guard.output` agrupa validación de citas, tema y afirmaciones financieras. Un guard fallido puede ser una protección correcta, no indisponibilidad del servicio. El generador informa opcionalmente `done_reason` y `output_budget`. El estado `generation_truncated` requiere la señal `length`; JSON inválido sin ella no prueba por sí solo agotamiento de tokens. Prompt conversacional activo: v5.
 
 ## Contrato de registros
 

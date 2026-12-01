@@ -6,9 +6,17 @@ from typing import Literal
 from langchain_core.tools import tool
 
 from .agent import priority_for, validate_evidence
-from .guardrails import EvidenceMismatch, topics, validate_alignment
+from .guardrails import EvidenceMismatch, topics, intent_topics, has_injection, validate_alignment, validate_business_claims
 from .telemetry import current, traced
 from .privacy import sanitize
+
+
+@traced('guard.output')
+def validate_draft(decision, query, hits):
+    """Distingue el fallo de validación de la llamada al modelo en el árbol de spans."""
+    validate_evidence(decision, hits)
+    validate_alignment(decision, query)
+    validate_business_claims(decision)
 
 
 @dataclass
@@ -51,8 +59,11 @@ def create_tools(state: ToolContext):
         if not query.strip() or len(query) > 6000 or not 1 <= top_k <= 8:
             raise ValueError("Argumentos de recuperación inválidos")
         start = time.perf_counter()
-        state.hits = state.retriever.search(query, top_k, state.ticket.source_filter)
-        target = topics(query)
+        target = intent_topics(query)
+        # Una consulta sin intención reconocible no se convierte en instrucciones
+        # de Firefox por coincidir en palabras comunes. Solicitar aclaración.
+        state.hits = state.retriever.search(query, top_k, state.ticket.source_filter) if target else []
+        state.hits = [h for h in state.hits if not has_injection(h['text'])]
         if len(target) == 1:
             # Una similitud densa no basta: para temas conocidos exigimos señal en el documento.
             state.hits = [h for h in state.hits if target & topics(h['title'] + ' ' + h['text'])]
@@ -61,6 +72,7 @@ def create_tools(state: ToolContext):
         # antecedente no confiable; nunca se agrega a hits ni se ofrece como cita.
         if state.store and state.use_history and state.retriever.embeddings:
             recalled = state.store.search_notes(state.session_id, query, state.retriever.embeddings)
+            recalled = [r for r in recalled if not has_injection(r['user'])]
             if recalled:
                 state.memory['semantic_history'] = [r['user'] for r in recalled]
         state.retrieval_ms += (time.perf_counter() - start) * 1000
@@ -101,14 +113,13 @@ def create_tools(state: ToolContext):
             return {"status": "insufficient_context", "draft_created": False}
         start = time.perf_counter()
         try:
-            decision, state.usage = state.generator.generate(state.clean, state.hits, "v4", memory=state.memory)
+            decision, state.usage = state.generator.generate(state.clean, state.hits, "v5", memory=state.memory)
         finally:
             # Inferencia consumida, incluso si el proveedor o la validación posterior falla.
             state.generation_ms += (time.perf_counter() - start) * 1000
         # Primero verificamos existencia textual; luego coherencia temática. Ningún
         # control equivale a demostrar que todas las afirmaciones son verdaderas.
-        validate_evidence(decision, state.hits)
-        validate_alignment(decision, state.query)
+        validate_draft(decision, state.query, state.hits)
         # El modelo también puede devolver datos personales. Filtrar tras comprobar
         # citas y antes de exponer/guardar el borrador, conservando el contrato tipado.
         decision = type(decision).model_validate(sanitize(decision.model_dump()))

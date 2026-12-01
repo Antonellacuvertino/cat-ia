@@ -2,6 +2,8 @@
 
 ## EP3 · Observabilidad
 
+**Correcciones docentes del 01/12:** bloqueo de instrucciones explícitas, control de aprobaciones financieras, privacidad para «mi clave es», paráfrasis de VPN/seguridad, prompt activo **v5**, continuidad de tres turnos y diagnóstico de JSON truncado. [Revisión de los siete puntos](docs/revision_docente_EP3.md) · [Consultas y recorrido para probar la app](docs/ep3_pruebas_en_clase.md). Las pruebas nuevas están en `reports/review_*`; el botón de evidencia de EP3 conserva el baseline anterior del 26/11.
+
 **Privacidad actualizada:** filtro común de RUT (también sin separadores), correos y otros patrones antes del modelo y al guardar mensajes/respuestas. El historial vence por defecto a las **24 horas desde su creación**, sin renovarse al conversar. Limpieza al iniciar, al acceder y cada minuto con la API encendida. Configurable mediante `CATIA_MEMORY_TTL_HOURS`; no es anonimización completa. [Flujo, límites, migración y demostración](docs/privacidad.md).
 
 Ejecuta `iniciar.bat` y abre **http://127.0.0.1:8000/ep3**. Incluye métricas por escenario y carga local de JSONL del docente con árbol de spans. ET figura únicamente como propuesta; no se implementó carga de documentos al RAG.

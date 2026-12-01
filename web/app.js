@@ -84,6 +84,7 @@ function render(r){
   $('reply').textContent=d.suggested_reply;$('justification').textContent=d.justification;
   // Explica si existe un borrador o una abstención; la decisión final siempre corresponde al operador.
   $('review-note').textContent=r.status==='draft'?'Borrador pendiente de revisión. Comprueba alcance, citas e impacto antes de responder.':'El sistema se abstuvo ('+r.status+'). Requiere intervención de un operador.';
+  if(r.warning?.message)$('review-note').textContent+=' '+r.warning.message;
   $('trace').textContent='Traza '+r.trace_id+' · '+r.model+' · prompt '+r.prompt_version;
   $('execution-mode').textContent='Ejecutado: '+r.orchestration.executed+' · Contexto previo: '+(r.memory.used?'sí':'no');
   // El navegador comunica la decisión del backend; no detecta temas por su cuenta.

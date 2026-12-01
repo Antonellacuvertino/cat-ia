@@ -22,7 +22,7 @@ flowchart TD
 - Entrada: «Mi RUT es 123456789; no conecta la VPN».
 - Consulta utilizada: «Mi RUT es [RUT]; no conecta la VPN».
 
-Se reconocen RUT con puntos, guion, espacios, K o sin separadores, sin exigir dígito verificador válido; correos; teléfonos chilenos con +56 o campos etiquetados; claves etiquetadas, Bearer y ciertos tokens de API. Nombres y direcciones se filtran cuando aparecen como campos `nombre: …;` o `dirección: …;`. Los campos deben separarse con punto, coma, punto y coma o salto de línea. Claves con espacios deben estar entre comillas para detectarse completas.
+Se reconocen RUT con puntos, guion, espacios, K o sin separadores, sin exigir dígito verificador válido; correos; teléfonos chilenos con +56 o campos etiquetados (también «fono»); claves etiquetadas o expresadas como «mi clave es Hola123», Bearer y ciertos tokens de API. Nombres y direcciones se filtran cuando aparecen como campos `nombre: …;` o `dirección: …;`. Los campos deben separarse con punto, coma, punto y coma o salto de línea. Claves con espacios deben estar entre comillas para detectarse completas.
 
 No es reconocimiento universal de personas: una frase como «soy Ana y vivo cerca del hospital» puede contener datos personales no detectados. Un número de ocho o nueve dígitos también puede ser una factura y quedar oculto por precaución. No se presenta como anonimización completa ni como certificación de cumplimiento legal.
 

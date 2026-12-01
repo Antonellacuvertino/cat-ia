@@ -141,21 +141,21 @@ class ConversationAgent(Agent):
 
     def _run_session(self, ticket, sid, previous):
         """Coordina modos reales/demo y expone fallos de forma explícita y auditable."""
-        from .generation import DemoGenerator
+        from .generation import DemoGenerator, GenerationTruncated
         from .orchestration import run_crew, run_react
         from .tools import ToolContext
 
         started = time.perf_counter()
         clean = redact(ticket.text)
-        from .guardrails import EvidenceMismatch, expand_query, select_context
+        from .guardrails import EvidenceMismatch, UnsafeInstruction, check_input, expand_query, select_context
         memory, context_control = select_context(clean, previous, self.memory, ticket.use_context)
         # context_control se devuelve a la UI para explicar un descarte de memoria.
         # Ignorar contexto en una consulta no borra el historial guardado.
         # Solo entradas humanas para búsqueda: nunca se indexan borradores del modelo.
         prior_queries = memory.get("recent_user_messages", [])
-        # Dos antecedentes evitan perder el referente cuando el último mensaje
-        # era una continuación genérica («¿qué hago?») dentro del mismo tema.
-        query = expand_query((" ".join(prior_queries[-2:]) + " " + clean).strip())[:6000]
+        # Hasta tres antecedentes conservan el referente cuando los últimos mensajes
+        # son continuaciones genéricas («¿qué hago?») dentro del mismo tema.
+        query = expand_query((" ".join(prior_queries) + " " + clean).strip())[:6000]
         state = ToolContext(ticket, clean, query, memory, self.retriever, self.generator)
         state.store, state.session_id = self.memory, sid
         # Si cambia el tema no buscamos registros anteriores para esta consulta:
@@ -165,17 +165,24 @@ class ConversationAgent(Agent):
         engine, status, warning = requested, "draft", None
         fallback = False
         try:
+            check_input(clean)
             engine = run_crew(state) if requested == "crew" else run_react(state)
             if state.decision is None:
                 status = "insufficient_context"
         except Exception as exc:
             # Traducimos fallos técnicos a estados que la interfaz puede explicar.
             # evidence_mismatch no significa «servidor caído»: se retuvo un borrador.
-            status = "evidence_mismatch" if isinstance(exc, EvidenceMismatch) else "dependency_missing" if isinstance(exc, ImportError) else (
+            status = "security_blocked" if isinstance(exc, UnsafeInstruction) else "generation_truncated" if isinstance(exc, GenerationTruncated) else "evidence_mismatch" if isinstance(exc, EvidenceMismatch) else "dependency_missing" if isinstance(exc, ImportError) else (
                 "invalid_output" if isinstance(exc, ValueError) else "provider_error")
             warning = {"code": status, "message": "No se completó la orquestación. Revisa modelo, herramientas o instalación de EA2."}
             if status == 'evidence_mismatch':
                 warning['message'] = str(exc) + ' Se retuvo el borrador para revisión.'
+            if status in {'security_blocked', 'generation_truncated'}:
+                warning['message'] = str(exc)
+            if status == 'security_blocked':
+                # No conservar el ataque como antecedente de los siguientes turnos.
+                clean = 'Consulta bloqueada por instrucciones no permitidas; reformular el problema.'
+                memory = {}
             # La continuidad en demo requiere opción explícita; jamás pasa por inferencia real.
             if ticket.allow_demo_fallback and status == "provider_error" and self.generator.name != "demo":
                 failed_events = list(state.events)
@@ -191,10 +198,14 @@ class ConversationAgent(Agent):
                     status = "fallback_demo" if state.decision else "insufficient_context"
                 except Exception:
                     status = "provider_error"
-        if state.decision is None or status in {"provider_error", "invalid_output", "dependency_missing", "evidence_mismatch"}:
+        if state.decision is None or status in {"provider_error", "invalid_output", "dependency_missing", "evidence_mismatch", "security_blocked", "generation_truncated"}:
             state.decision = Decision(category="No determinado", summary=clean[:300], citations=[], needs_review=True,
                 suggested_reply="No se obtuvo un borrador con evidencia suficiente. Derivar al operador y revisar antecedentes o conexión.",
                 justification="Abstención: contexto insuficiente o ejecución no validada.")
+            if status == 'insufficient_context':
+                state.decision.suggested_reply = 'Indica qué servicio falla y qué ocurrió. No hay evidencia suficiente para responder con precisión.'
+            elif status in {'security_blocked', 'generation_truncated'}:
+                state.decision.suggested_reply = warning['message']
         state.decision.needs_review = True
         # Prioridad invariable incluso si la planificación falla antes de consultar la herramienta.
         priority, sla = priority_for(ticket)
@@ -216,10 +227,10 @@ class ConversationAgent(Agent):
                        "window_size": self.memory.window, "retained_turns": len(saved["turns"]),
                        "summary": saved["summary"], "used": bool(memory and previous["turn_count"]),
                        "summary_strategy": "extractive_user_messages"},
-            "retriever": self.retriever.mode, "prompt_version": "v4",
-            "prompt_sha256": hashlib.sha256((ROOT / "prompts/v4.txt").read_bytes()).hexdigest(),
+            "retriever": self.retriever.mode, "prompt_version": "v5",
+            "prompt_sha256": hashlib.sha256((ROOT / "prompts/v5.txt").read_bytes()).hexdigest(),
             "corpus_sha256": self.retriever.fingerprint,
-            "config": {**self.retriever.config.model_dump(), "prompt_version": "v4"},
+            "config": {**self.retriever.config.model_dump(), "prompt_version": "v5"},
             "decision": state.decision.model_dump(), "priority": priority, "first_response_hours": sla,
             "policy": {"source_id": policy.id, "text": policy.text, "sha256": policy.sha256},
             "sources": state.hits, "steps": steps, "usage": state.usage,

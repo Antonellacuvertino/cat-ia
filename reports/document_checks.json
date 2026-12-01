@@ -37,12 +37,17 @@
     },
     {
       "file": "guion_EP3.pdf",
-      "pages": 2,
+      "pages": 4,
       "text_outside_page": []
     },
     {
       "file": "presentacion_CAT-IA.pdf",
       "pages": 13,
+      "text_outside_page": []
+    },
+    {
+      "file": "pruebas_EP3.pdf",
+      "pages": 2,
       "text_outside_page": []
     },
     {
@@ -52,7 +57,7 @@
     },
     {
       "file": "presentacion_EP3_CAT-IA.pdf",
-      "pages": 8,
+      "pages": 14,
       "text_outside_page": []
     }
   ],
