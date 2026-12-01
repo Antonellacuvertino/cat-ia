@@ -58,7 +58,7 @@ async function init(){
     if(!h.crew_available)$('crew-install').textContent='Para habilitar el equipo, ejecuta instalar_ea2.bat.';
     await loadMemory();
     // Distingue claramente un LLM configurado del simulador que funciona por reglas.
-    $('mode-banner').textContent=h.provider==='demo'?'MODO DEMOSTRACIÓN · Clasificación por reglas y extractos. Este modo no utiliza un LLM ni demuestra su calidad.':'MODO LLM · '+h.model+' · Revisa las citas antes de utilizar cualquier respuesta.';
+    $('mode-banner').textContent=h.provider==='demo'?'MODO DEMOSTRACIÓN · Orientaciones por plantillas basadas en procedimientos. No utiliza un LLM ni demuestra su calidad.':'MODO LLM · '+h.model+' · Revisa las citas antes de utilizar cualquier respuesta.';
     const data=await (await fetch('/api/sources')).json();
     // Construye el catálogo con título, versión y procedencia de cada documento.
     for(const s of data.sources){const row=el('div',undefined,'source-row');const info=el('div');info.append(el('div',s.title),el('small',s.id+' · '+s.version));row.append(info,el('span',s.type==='internal'?'INTERNA · SIMULADA':'EXTERNA · MOZILLA'));$('source-list').append(row);}

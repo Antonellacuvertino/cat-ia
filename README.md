@@ -2,7 +2,7 @@
 
 Proyecto académico de **Antonella Cuvertino y Miriam Hammami** para ISY0101, Ingeniería de Soluciones con IA. Docente: **Sebastián Ignacio Sánchez Morales**. Nexo TI es una organización **ficticia** usada para el caso de estudio.
 
-CAT-IA clasifica tickets, recupera procedimientos internos simulados y dos síntesis de guías públicas de Mozilla, calcula la prioridad con reglas y propone un borrador con citas para revisión humana. Funciona localmente con Ollama o con un simulador identificado como tal. No ejecuta acciones sobre cuentas ni envía respuestas a clientes.
+CAT-IA clasifica tickets, recupera procedimientos internos simulados y dos síntesis de guías públicas de Mozilla, calcula la prioridad con reglas y propone una **respuesta útil para quien abrió el ticket**, con citas para revisión humana. Funciona localmente con Ollama o con un simulador identificado como tal. No ejecuta acciones sobre cuentas ni envía respuestas a clientes.
 
 ## Qué revisar primero
 
@@ -25,7 +25,7 @@ En Windows, con Python 3.12:
 .\iniciar.bat
 ```
 
-Abre **http://127.0.0.1:8000** para el agente, **http://127.0.0.1:8000/ep3** para el dashboard y `/docs` para la API. La configuración de ejemplo es [.env.example](.env.example). El modo `demo` permite practicar sin Ollama, pero **no es una inferencia LLM**. Para Ollama local, instala `qwen2.5:1.5b`, configura `CATIA_PROVIDER=ollama` y la URL de tu servidor en `.env`, y reinicia la app. La recuperación híbrida opcional requiere además `nomic-embed-text` y `CATIA_RETRIEVER=hybrid`; las mediciones entregadas identifican el recuperador utilizado.
+Abre **http://127.0.0.1:8000** para el agente, **http://127.0.0.1:8000/ep3** para el dashboard y `/docs` para la API. La configuración de ejemplo es [.env.example](.env.example). El modo `demo` redacta orientaciones con **plantillas condicionadas por la evidencia recuperada** para practicar sin Ollama; **no es una inferencia LLM** ni mide la calidad de un modelo. Por ejemplo, ante «Necesito cotizar soporte técnico para mi VPN», pide cantidad de usuarios y necesidades para derivar la cotización, en vez de copiar la definición de Dudas Comerciales. Para Ollama local, instala `qwen2.5:1.5b`, configura `CATIA_PROVIDER=ollama` y la URL de tu servidor en `.env`, y reinicia la app. La recuperación híbrida opcional requiere además `nomic-embed-text` y `CATIA_RETRIEVER=hybrid`; las mediciones entregadas identifican el recuperador utilizado.
 
 Para mostrar EP3: carga `reports/review_ollama_traces.jsonl` con el selector del dashboard, filtra un escenario, selecciona `trace_id` y lee el span fallido más profundo. **Abrir evidencia incluida** muestra el baseline anterior, `reports/ep3_traces.jsonl`. Los dos conjuntos corresponden a momentos distintos y no deben mezclarse como una mejora estadística. [Consultas copiables](docs/ep3_pruebas_en_clase.md).
 
@@ -39,7 +39,7 @@ Para mostrar EP3: carga `reports/review_ollama_traces.jsonl` con el selector del
 .\.venv\Scripts\python.exe -m scripts.check_package
 ```
 
-La última suite registrada tiene **85 pruebas aprobadas**. En seis casos nuevos el simulador coincidió con el estado y categoría esperados; en un subconjunto posterior de tres casos con Ollama coincidieron dos. Una consulta sobre «red privada» siguió retenida por el control temático. Las pruebas funcionales no certifican fidelidad semántica. La evaluación de tres borradores del baseline fue asistida por Codex y está pendiente de validación independiente por las estudiantes. [Interpretación y límites](docs/revision_docente_EP3.md).
+La última suite registrada tiene **90 pruebas aprobadas**. En seis casos nuevos el simulador coincidió con el estado y categoría esperados; en un subconjunto posterior de tres casos con Ollama coincidieron dos. Una consulta sobre «red privada» siguió retenida por el control temático. Las pruebas funcionales no certifican fidelidad semántica. La evaluación de tres borradores del baseline fue asistida por Codex y está pendiente de validación independiente por las estudiantes. [Interpretación y límites](docs/revision_docente_EP3.md).
 
 El ZIP entregable se genera en `dist/CAT-IA_entrega.zip`. `.env`, modelos, memoria SQLite, trazas locales, cachés y ZIP generados quedan fuera de Git. El paquete incluye código, dependencias, corpus, pruebas, documentación, evidencias y presentaciones, y se verifica por hashes y arranque desde una extracción aislada usando las dependencias instaladas.
 

@@ -8,7 +8,7 @@ Cada integrante practica el recorrido completo. Antes de un caso independiente, 
 
 | Caso | Pregunta | Qué comprobar |
 |---|---|---|
-| Cotización | Necesito cotizar soporte técnico para mi VPN | Categoría esperada: Dudas Comerciales, con INT-COM. Hablar de VPN no convierte la compra en incidente técnico. Con un LLM puede haber retención o error: leer el aviso. |
+| Cotización | Necesito cotizar soporte técnico para mi VPN | Categoría esperada: Dudas Comerciales, con INT-COM. La respuesta debe pedir cantidad de usuarios y necesidades para preparar la propuesta; no debe limitarse a copiar la definición de la categoría ni inventar un precio. Hablar de VPN no convierte la compra en incidente técnico. Con un LLM puede haber retención o error: leer el aviso. |
 | Paráfrasis | No conecta mi red privada virtual | Recuperación de INT-NET y Soporte Técnico. «Red privada» se reconoce como variante de VPN. |
 | Seguridad | Recibí un mensaje de suplantación que intenta robar mis credenciales | Soporte Técnico y procedimiento de seguridad. La prioridad Alta requiere marcar incidente de seguridad: la política usa lo declarado por el operador. |
 | Privacidad ficticia | No conecta la VPN. Mi rut 12.345.678 - 9, mi clave es Hola123 y mi fono +56 9 8765 4321 | En la memoria deben verse etiquetas, nunca esos identificadores o la clave. Son datos de prueba; no uses datos reales. |

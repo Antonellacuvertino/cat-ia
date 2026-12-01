@@ -94,12 +94,12 @@ class OllamaGenerator:
 
 
 class DemoGenerator:
-    """Simulador determinista para practicar la aplicación sin descargar un modelo."""
+    """Simulador de respuestas guiadas por procedimientos; no realiza inferencia LLM."""
     name = "demo"
-    model = "simulador-extractivo-v1 (sin LLM)"
+    model = "simulador-guiado-v2 (sin LLM)"
 
     def generate(self, ticket, hits, version, memory=None):
-        """Clasifica por palabras clave y copia extractos; no ejecuta ni evalúa un LLM."""
+        """Redacta una orientación de plantilla cuando la fuente pertinente fue recuperada."""
         text = ticket.lower()
         if memory and not any(w in text for w in ["factur", "cobro", "plan", "precio", "firefox", "vpn", "phishing"]):
             text += " " + " ".join(memory.get("recent_user_messages", [])).lower()
@@ -119,13 +119,70 @@ class DemoGenerator:
             category = "Soporte Técnico"
         else:
             category = "No determinado"
-        # El simulador copia hasta dos evidencias y no interpreta las versiones del prompt.
-        selected = hits[:2]
-        sentences = [re.split(r"(?<=[.!?])\s+", h["text"]) for h in selected]
-        quotes = [parts[1 if len(parts) > 1 else 0][:1000] for parts in sentences]
-        reply = "Orientación extraída de la base documental:\n" + "\n".join(quotes)
+        # La respuesta se apoya en un procedimiento realmente recuperado. Si el
+        # documento esperado no está en hits, pedimos aclaración sin prometer pasos.
+        from .guardrails import normalize
+        preferred = ('INT-COM' if category == 'Dudas Comerciales' else
+                     'INT-FAC' if category == 'Facturación' else
+                     'INT-SUG' if category == 'Sugerencias' else
+                     'INT-SEC' if 'security' in intent else
+                     'INT-NET' if 'vpn' in intent else
+                     'INT-ACC' if 'access' in intent else
+                     'EXT-COOKIE' if 'browser' in intent else None)
+        matched = [h for h in hits if h['doc_id'] == preferred]
+        selected = matched[:1] if matched else hits[:1]
+        # Elegimos una oración que respalde la acción sugerida, no solo la
+        # oración que define la categoría del ticket. La cita sigue siendo literal.
+        evidence_terms = {
+            'INT-COM': 'solicitar cantidad aproximada',
+            'INT-FAC': 'registrar el identificador de factura',
+            'INT-SUG': 'recoger el problema',
+            'INT-SEC': 'no abrir enlaces',
+            'INT-NET': 'registrar mensaje de error',
+            'INT-ACC': 'utilizar la opción recuperar contraseña',
+            'EXT-COOKIE': 'firefox permite eliminar los datos',
+        }
+        quotes = []
+        for hit in selected:
+            parts = re.split(r"(?<=[.!?])\s+", hit['text'])
+            target = evidence_terms.get(hit['doc_id'], '')
+            chosen = next((part for part in parts if target and target in part.lower()),
+                          parts[1 if len(parts) > 1 else 0])
+            quotes.append(chosen[:1000])
+        if not matched:
+            reply = 'Para orientarte con precisión, indícanos el servicio afectado, qué ocurrió y el mensaje de error. Un operador revisará el caso y las fuentes disponibles.'
+        elif category == 'Dudas Comerciales':
+            service = 'soporte técnico para tu VPN' if 'vpn' in intent or 'vpn' in normalize(ticket) else 'el servicio solicitado'
+            reply = (f'Podemos revisar tu solicitud de cotización de {service}. '
+                     'Indícanos la cantidad aproximada de usuarios y tus necesidades generales. '
+                     'Derivaremos esos datos al equipo comercial para preparar una propuesta; todavía no podemos confirmar un precio.')
+        elif category == 'Facturación':
+            reply = ('Para revisar el cobro de tu factura, indícanos el identificador de factura, '
+                     'la fecha y el monto del cargo, sin compartir datos completos de tu tarjeta. '
+                     'Derivaremos el caso a Facturación para contrastar los registros; cualquier corrección depende de esa revisión.')
+        elif category == 'Sugerencias':
+            reply = ('Gracias por tu sugerencia. Cuéntanos qué problema resolvería, a quién beneficiaría '
+                     'y un ejemplo de uso. La enviaremos al responsable de producto para evaluación, '
+                     'sin prometer una fecha de implementación.')
+        elif 'security' in intent:
+            reply = ('Si recibiste un mensaje sospechoso o un posible phishing, no abras sus enlaces ni adjuntos. '
+                     'Comunica el incidente al responsable de seguridad por el canal interno e indica la hora y una descripción general. '
+                     'No envíes contraseñas ni tokens.')
+        elif 'vpn' in intent:
+            reply = ('Para revisar la VPN, indícanos el mensaje de error, la hora y el equipo afectado. '
+                     'Comprueba si otros sitios funcionan e indica si el problema afecta a más personas. '
+                     'No desactives el firewall ni cambies el proxy administrado; el equipo técnico revisará los antecedentes.')
+        elif 'access' in intent:
+            reply = ('Para recuperar el acceso al portal, usa la opción «Recuperar contraseña» de la página oficial. '
+                     'Si la cuenta sigue bloqueada, indícanos el mensaje de error y la hora del intento para derivarlo a Soporte Técnico. '
+                     'No compartas tu contraseña actual ni códigos de un solo uso.')
+        else:
+            reply = ('Si el portal falla solo en Firefox, comprueba primero si abre en otro navegador. '
+                     'En Firefox puedes revisar los datos del sitio desde el control junto a la dirección '
+                     'o desde la configuración de privacidad, y borrar solo los del portal afectado. '
+                     'Esto puede cerrar tu sesión. Si continúa el error, indícanos el sitio, la hora y el mensaje mostrado.')
         result = Decision(category=category, summary=ticket[:300], suggested_reply=reply,
-                          justification="Simulación: clasificación por reglas y extractos recuperados; revisar adecuación al caso.",
+                          justification="Simulación: orientación de plantilla basada en el procedimiento citado; revisar adecuación al caso.",
                           citations=[{"source_id": h["id"], "quote": q} for h, q in zip(selected, quotes)],
                           needs_review=True)
         return result, {"input_tokens": None, "output_tokens": None}
