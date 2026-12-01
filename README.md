@@ -27,7 +27,7 @@ En Windows, con Python 3.12:
 
 Abre **http://127.0.0.1:8000** para el agente, **http://127.0.0.1:8000/ep3** para el dashboard y `/docs` para la API. La configuración de ejemplo es [.env.example](.env.example). El modo `demo` redacta orientaciones con **plantillas condicionadas por la evidencia recuperada** para practicar sin Ollama; **no es una inferencia LLM** ni mide la calidad de un modelo. Por ejemplo, ante «Necesito cotizar soporte técnico para mi VPN», pide cantidad de usuarios y necesidades para derivar la cotización, en vez de copiar la definición de Dudas Comerciales. Para Ollama local, instala `qwen2.5:1.5b`, configura `CATIA_PROVIDER=ollama` y la URL de tu servidor en `.env`, y reinicia la app. La recuperación híbrida opcional requiere además `nomic-embed-text` y `CATIA_RETRIEVER=hybrid`; las mediciones entregadas identifican el recuperador utilizado.
 
-Para mostrar EP3: carga `reports/review_ollama_traces.jsonl` con el selector del dashboard, filtra un escenario, selecciona `trace_id` y lee el span fallido más profundo. **Abrir evidencia incluida** muestra el baseline anterior, `reports/ep3_traces.jsonl`. Los dos conjuntos corresponden a momentos distintos y no deben mezclarse como una mejora estadística. [Consultas copiables](docs/ep3_pruebas_en_clase.md).
+Para mostrar EP3: carga `reports/review_ollama_traces.jsonl` con el selector del dashboard, filtra un escenario, selecciona `trace_id` y lee el span fallido más profundo. **Abrir evidencia incluida** muestra el baseline anterior, `reports/ep3_traces.jsonl`. Los dos conjuntos corresponden a momentos distintos y no deben mezclarse como una mejora estadística. El dashboard también admite el formato del [archivo JSONL del docente](docs/ep3_lectura_archivo_docente.md), aunque ese archivo no traiga etiquetas de calidad. [Consultas copiables](docs/ep3_pruebas_en_clase.md).
 
 ## Verificar y entregar
 
@@ -38,6 +38,8 @@ Para mostrar EP3: carga `reports/review_ollama_traces.jsonl` con el selector del
 .\.venv\Scripts\python.exe -m scripts.package
 .\.venv\Scripts\python.exe -m scripts.check_package
 ```
+
+Para comprobar el importador del dashboard con ambos formatos JSONL y el borrado de métricas anteriores, ejecuta `node tests/check_ep3_dashboard_import.js` si tienes Node instalado. Esta prueba es adicional a la suite Python.
 
 La última suite registrada tiene **90 pruebas aprobadas**. En seis casos nuevos el simulador coincidió con el estado y categoría esperados; en un subconjunto posterior de tres casos con Ollama coincidieron dos. Una consulta sobre «red privada» siguió retenida por el control temático. Las pruebas funcionales no certifican fidelidad semántica. La evaluación de tres borradores del baseline fue asistida por Codex y está pendiente de validación independiente por las estudiantes. [Interpretación y límites](docs/revision_docente_EP3.md).
 

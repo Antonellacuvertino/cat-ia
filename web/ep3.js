@@ -9,6 +9,27 @@ function parse(text){
  const seen=new Set();
  const parsed=lines.map((line,i)=>{
   let r;try{r=JSON.parse(line);}catch{throw Error('JSON inválido en línea '+(i+1));}
+  // El docente puede entregar el formato instrumentado original. Proyectamos
+  // solo metadatos: input/output pueden contener tickets y datos personales.
+  if(r&&r.schema_version===undefined&&r.ts!==undefined&&r.duration_ms!==undefined){
+   if(!Number.isFinite(r.duration_ms)||r.duration_ms<0||!['ok','error'].includes(r.status)||
+      !Number.isFinite(Date.parse(r.ts))||
+      (r.input_tokens!=null&&(!Number.isInteger(r.input_tokens)||r.input_tokens<0))||
+      (r.output_tokens!=null&&(!Number.isInteger(r.output_tokens)||r.output_tokens<0)))
+    throw Error('Formato del docente inválido en línea '+(i+1));
+   const output=r.output&&typeof r.output==='object'&&!Array.isArray(r.output)?r.output:{};
+   const safeError=typeof r.error_type==='string'&&/^[A-Za-z][A-Za-z0-9_.]{0,63}$/.test(r.error_type)?r.error_type:'Error';
+   r={schema_version:1,trace_id:r.trace_id,span_id:r.span_id,parent_span_id:r.parent_span_id,
+      name:r.name,scenario:'Sin escenario etiquetado',started_at:r.ts,latency_ms:r.duration_ms,
+      tokens_in:r.input_tokens??null,tokens_out:r.output_tokens??null,ok:r.status==='ok',
+      error_type:r.status==='error'?safeError:null,
+      error_message:r.status==='error'?'Mensaje omitido al importar para proteger los datos del ticket.':null,
+      status:r.parent_span_id===null&&typeof output.status==='string'?output.status:r.status,
+      category:r.parent_span_id===null&&typeof output.category==='string'?output.category:undefined,
+      count:Number.isInteger(output.count)&&output.count>=0?output.count:undefined,
+      source_ids:Array.isArray(output.source_ids)?output.source_ids.filter(id=>typeof id==='string'&&/^[A-Z0-9_:-]{1,100}$/.test(id)):undefined,
+      model:typeof r.model==='string'?r.model:undefined,source_format:'docente'};
+  }
   if(!r||typeof r!=='object'||['trace_id','span_id','name','scenario'].some(k=>typeof r[k]!=='string')||typeof r.ok!=='boolean'||!Number.isFinite(r.latency_ms)||r.latency_ms<0||!(r.parent_span_id===null||typeof r.parent_span_id==='string'))throw Error('Contrato inválido en línea '+(i+1));
   for(const k of ['tokens_in','tokens_out'])if(r[k]!==null&&(!Number.isInteger(r[k])||r[k]<0))throw Error('Tokens inválidos en línea '+(i+1));
   const key=r.trace_id+'/'+r.span_id;if(seen.has(key))throw Error('span_id duplicado en su traza');seen.add(key);return r;
@@ -25,9 +46,10 @@ function parse(text){
  for(const r of parsed){let p=r;const chain=new Set();while(p){if(chain.has(p.span_id))throw Error('Ciclo en jerarquía');chain.add(p.span_id);if(chain.size>100)throw Error('Máximo 100 niveles por traza');if(p.parent_span_id===null)break;p=map.get(p.trace_id+'/'+p.parent_span_id);if(!p)throw Error('Padre ausente: archivo parcial o inválido');}}
  return parsed;
 }
-function load(text){try{const next=parse(text);rows=next;$('error').textContent='';$('scenario').replaceChildren(new Option('Todos',''),...[...new Set(rows.map(r=>r.scenario))].map(s=>new Option(s,s)));render();}catch(e){$('error').textContent=e.message;}}
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>10*1024*1024){$('error').textContent='Máximo 10 MB';return;}load(await f.text());};
-$('sample').onclick=async()=>{try{const r=await fetch('/api/ep3/sample');if(!r.ok)throw Error('Aún no se generó la evidencia.');load(await r.text());}catch(e){$('error').textContent=e.message;}};
+function clearResults(){rows=[];$('scenario').replaceChildren(new Option('Todos',''));for(const id of ['metrics','chart','trace','diagnosis','tree'])$(id).replaceChildren();$('file-status').textContent='';}
+function load(text){try{const next=parse(text);rows=next;$('error').textContent='';$('scenario').replaceChildren(new Option('Todos',''),...[...new Set(rows.map(r=>r.scenario))].map(s=>new Option(s,s)));$('file-status').textContent='Archivo cargado: '+rows.filter(r=>r.parent_span_id===null).length+' turnos y '+rows.length+' spans. '+(rows.some(r=>r.source_format==='docente')?'Formato del docente; sin etiquetas de calidad ni categoría esperada.':'Formato CAT-IA v1.');render();}catch(e){clearResults();$('error').textContent=e.message;}}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>10*1024*1024){clearResults();$('error').textContent='Máximo 10 MB';return;}load(await f.text());};
+$('sample').onclick=async()=>{try{const r=await fetch('/api/ep3/sample');if(!r.ok)throw Error('Aún no se generó la evidencia.');load(await r.text());}catch(e){clearResults();$('error').textContent=e.message;}};
 function quantile(a,q){if(!a.length)return null;const s=[...a].sort((a,b)=>a-b),p=(s.length-1)*q,i=Math.floor(p);return s[i]+(s[Math.ceil(p)]-s[i])*(p-i);}
 function render(){
  const filtered=rows.filter(r=>!$('scenario').value||r.scenario===$('scenario').value);

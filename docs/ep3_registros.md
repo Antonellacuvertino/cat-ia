@@ -37,6 +37,8 @@ quality contiene faithfulness, context_precision y answer_relevancy entre 0 y 1,
 
 Los hijos pueden aparecer antes del padre: el árbol usa identificadores, no orden de líneas. Una traza tiene una raíz; no se suman tiempos de padres e hijos. status=draft no garantiza calidad; status=provider_error puede convivir con ok=true en la raíz porque el flujo capturó el error. El hijo conserva ok=false y la causa real.
 
+El dashboard también acepta el formato de exportación observado en `catia_pruebas30.jsonl` del docente: `ts` → `started_at`, `duration_ms` → `latency_ms`, `status=ok/error` → `ok`, `input_tokens/output_tokens` → `tokens_in/tokens_out`. En la raíz, `output.status` y `output.category` son el resultado de negocio. Se importa una proyección de metadatos; los campos completos `input` y `output` no pasan a la visualización. Como este formato no incluye escenario, categoría esperada, grupos de repetición ni revisión de calidad, esas métricas quedan sin evaluación. [Lectura del archivo docente](ep3_lectura_archivo_docente.md).
+
 count=0 con ok=true significa búsqueda sin evidencia. ConnectError es el nombre real de httpx; ConnectionError corresponde al error de Python cuando aplica. ReadTimeout significa que se agotó la espera de lectura. El tipo por sí solo no prueba falta de memoria o caída del servidor.
 
 ## Carga del archivo del docente
