@@ -171,7 +171,7 @@ def build():
         documents.append(source)
         # El guion se conserva separado para practicar; el informe y los resultados
         # se consultan en el dossier, sin duplicar sus capítulos en otros PDF.
-        if name != '03_agentes_ea2':
+        if name == '11_guion_clase_ea2':
             markdown_pdf(source, OUT / f'{name}.pdf')
     markdown_pdf('\n\n'.join(documents + [report]), OUT / 'dossier_EA2_CAT-IA.pdf')
     slides(); architecture()

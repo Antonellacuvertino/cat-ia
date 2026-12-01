@@ -88,6 +88,9 @@ def main():
     c.save()
     markdown_pdf((ROOT/'docs/ep3_guion.md').read_text('utf-8'),ROOT/'deliverables/guion_EP3.pdf')
     markdown_pdf((ROOT/'docs/ep3_pruebas_en_clase.md').read_text('utf-8'),ROOT/'deliverables/pruebas_EP3.pdf')
+    # La bitácora se mantiene editable y se entrega también en PDF para revisión.
+    markdown_pdf((ROOT/'docs/bitacora_evolucion_EA1_EP3.md').read_text('utf-8'),
+                 ROOT/'deliverables/bitacora_evolucion_EA1_EP3.pdf')
     print('Presentación, hallazgos y guion EP3 generados.')
 
 
