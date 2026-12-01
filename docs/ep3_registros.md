@@ -59,7 +59,7 @@ Pydantic limita a 4000 caracteres; rol system separado de entradas/documentos; c
 
 CATIA_REQUESTS_PER_MINUTE (20 por defecto) limita análisis por proceso en una ventana de 60 segundos; devuelve 429/Retry-After. Es una protección local, no cuotas distribuidas. Las pruebas de entrada, PII, aislamiento, herramientas y rate limit están en tests/. Consultar reports/tests_ep3.xml para el resultado ejecutado.
 
-El archivo importado puede contener datos personales ajenos: mantenerlo local y no compartir capturas sin revisión. runtime está excluido de Git; no existe retención automática. En producción se requiere definir finalidad, permisos, consentimiento/base jurídica aplicable, retención y revisión normativa. No se certifica cumplimiento legal.
+El archivo importado puede contener datos personales ajenos: mantenerlo local y no compartir capturas sin revisión. runtime está excluido de Git. Las trazas no tienen eliminación automática; el historial SQLite sí tiene caducidad absoluta (24 horas por defecto), con borrado de sesión y borradores al acceder, al arrancar y cada minuto mientras la API está encendida. Se filtran de nuevo mensajes y respuestas al persistir y se refiltra el historial anterior al iniciar. Ver [privacidad.md](privacidad.md) para alcance y límites. En producción se requiere definir finalidad, permisos, consentimiento/base jurídica aplicable, retención de copias y revisión normativa. No se certifica cumplimiento legal.
 
 ## Evidencia y límites
 

@@ -1,8 +1,8 @@
 {
   "zip_integrity": true,
-  "hashes_verified": 150,
+  "hashes_verified": 155,
   "isolated_source_startup": true,
-  "zip_sha256": "c092a05610215a73a84e3e700b4034b10c769d15bde94acf8dc66789a50e4e5d",
+  "zip_sha256": "db2b7c91218633e45570efb61a626a1fe18c44536d09b9dae770f1758513035c",
   "environment": "Dependencias del entorno actual; fuentes extraídas del ZIP",
   "output": "Arranque y análisis correctos desde ZIP"
 }

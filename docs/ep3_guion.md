@@ -42,4 +42,10 @@ Cada integrante presenta todo el proyecto. Abrir /ep3, docs/presentacion_EP3_CAT
 
 ¿Qué recursos midieron? Tokens informados por el proveedor y CPU del proceso Python. No medimos CPU ni memoria del servidor Ollama; no atribuimos esos valores a él.
 
-¿Qué falta para producción? Autenticación, permisos, retención, control distribuido, revisión normativa y evaluación independiente. El prototipo local y sus pruebas no certifican cumplimiento legal.
+¿Qué falta para producción? Autenticación, permisos, retención de copias y trazas, control distribuido, revisión normativa y evaluación independiente. El historial SQLite sí tiene vencimiento automático; el prototipo local y sus pruebas no certifican cumplimiento legal.
+
+## Actualización de privacidad · 30 segundos
+
+«Filtramos RUT con y sin separadores antes de consultar el modelo. SQLite vuelve a filtrar los mensajes y las respuestas, aunque otra función no haya aplicado el filtro. El hilo vence por defecto a las 24 horas desde su creación y se eliminan también sus borradores. La limpieza corre cada minuto con la app encendida y al arrancar. El filtro no reconoce todos los nombres o direcciones: no afirmamos anonimización completa».
+
+Demostración: escribir «Mi factura tiene un cobro duplicado; RUT 123456789; correo persona@example.com» y abrir la memoria para mostrar `[RUT]` y `[EMAIL]`. La guía completa y las limitaciones están en docs/privacidad.md. El TTL de conversaciones ya está implementado; la retención de copias/exportaciones y trazas es un problema distinto.

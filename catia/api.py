@@ -3,13 +3,17 @@ import os
 import importlib.util
 import time
 import threading
+import asyncio
+import logging
 from collections import deque
 from pathlib import Path
 from uuid import UUID
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 
 from .agent import ConversationAgent
@@ -18,6 +22,18 @@ from .config import ROOT, provider_name, read_config
 from .generation import DemoGenerator, OllamaGenerator
 from .retrieval import OllamaEmbeddings, Retriever
 from .schemas import Ticket
+from .privacy import sanitize
+
+
+async def expire_history(store, interval=60):
+    """Limpia incluso sin consultas; apagada la app, se limpia en el próximo arranque."""
+    while True:
+        await asyncio.sleep(interval)
+        try:
+            await asyncio.to_thread(store.purge_expired)
+        except Exception as exc:
+            # No registrar la excepción completa: puede incluir contenido de almacenamiento.
+            logging.getLogger(__name__).warning('No se completó la limpieza de memoria (%s); se reintentará', type(exc).__name__)
 
 
 def create_agent():
@@ -43,9 +59,23 @@ def create_app(agent=None):
     async def lifespan(app):
         """Crea un agente compartido al arrancar; el índice no se reconstruye para cada petición."""
         app.state.agent = agent or create_agent()
-        yield
+        store = getattr(app.state.agent, 'memory', None)
+        cleanup = asyncio.create_task(expire_history(store)) if isinstance(store, MemoryStore) else None
+        try:
+            yield
+        finally:
+            if cleanup:
+                cleanup.cancel()
+                with suppress(asyncio.CancelledError):
+                    await cleanup
 
     app = FastAPI(title="CAT-IA · Mesa de soporte EA2", version="2.0.0", lifespan=lifespan)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request, exc):
+        """HTTP 422 informa el campo y el motivo sin devolver el cuerpo original ni ctx."""
+        errors = [{k: e[k] for k in ('type', 'loc', 'msg')} for e in exc.errors()]
+        return JSONResponse({'detail': sanitize(errors)}, status_code=422)
     # Presupuesto local por proceso, no por IP: evita crear buckets ilimitados.
     arrivals, rate_lock = deque(), threading.Lock()
     rate_limit = max(1,int(os.getenv('CATIA_REQUESTS_PER_MINUTE','20')))

@@ -42,7 +42,7 @@ def main():
       ('Métricas y alcance', [f"6 turnos: mediana {median_ms/1000:.1f} s; p95 {p95_ms/1000:.1f} s.",f"Exactitud {data['category_accuracy']:.0%}; consistencia de estado {data['status_consistency']:.0%}.",'Tokens conocidos y CPU Python; no afirmar memoria o CPU de Ollama.']),
       ('Calidad no es solo citar', ['Tríada con revisión asistida y evidencia por afirmación.','Dos respuestas ambiguas fueron consistentes, pero irrelevantes.','Una cita auténtica no respalda automáticamente toda la respuesta.']),
       ('Interpretación en vivo', ['Cargar JSONL → filtrar escenario → seleccionar trace_id.','Buscar el span fallido más profundo y leer tipo y mensaje.','count=0 / ok=true es distinto de ConnectError o ReadTimeout.']),
-      ('Seguridad implementada', ['Entrada máxima de 4000 caracteres y herramientas permitidas.','Logs sin prompts/borradores, redacción PII y límite de solicitudes.','El JSONL se lee localmente y nunca se interpreta como HTML.']),
+      ('Seguridad implementada', ['Entrada máxima de 4000 caracteres y herramientas permitidas.','Filtro de datos antes del modelo y al guardar mensajes y respuestas.','Historial: 24 h por defecto; limpieza al arrancar y cada minuto activo.','Logs filtrados; revisión humana y JSONL procesado localmente.']),
       ('Propuesta para ET', ['Chat de asistente con selección de documentos por caso.','Carga validada con origen, hash, permisos y borrado.','Medir precisión de contexto, relevancia, fidelidad y p95 antes/después.'])]
     c=canvas.Canvas(str(ROOT/'docs/presentacion_EP3_CAT-IA.pdf'),pagesize=(960,540))
     c.setTitle('CAT-IA · Observabilidad EP3');c.setAuthor('Antonella Cuvertino y Miriam Hammami')

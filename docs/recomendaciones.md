@@ -41,4 +41,6 @@ Instrumentar todas las llamadas y medir proceso Ollama antes de optimizar. Propo
 
 Implementado: límite de entrada, redacción de PII en logs, separación de roles, revisión humana, rechazo de herramientas desconocidas, límite de solicitudes por proceso y carga JSONL solo local. Tests en tests/test_ep3.py comprueban jerarquía, excepción, duración y redacción; los resultados están en reports/tests_ep3.xml.
 
-Para producción se requieren autenticación, permisos por documento, límites de tasa coordinados entre procesos, gestión de retención y revisión normativa específica. Son requisitos pendientes, no certificaciones. El dashboard ET permanecerá como apartado de propuesta hasta autorización de desarrollo del examen.
+Actualización de privacidad: ya se implementaron un filtro común antes del modelo y al persistir mensajes/respuestas, refiltrado del historial anterior y caducidad absoluta de sesiones SQLite con sus borradores (24 horas por defecto). Pruebas y limitaciones en [privacidad.md](privacidad.md). No es anonimización completa ni cifrado.
+
+Para producción se requieren autenticación, permisos por documento, límites de tasa coordinados entre procesos, gestión de retención de copias y trazas y revisión normativa específica. Son requisitos pendientes, no certificaciones. El dashboard ET permanecerá como apartado de propuesta hasta autorización de desarrollo del examen.

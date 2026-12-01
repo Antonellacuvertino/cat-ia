@@ -8,6 +8,7 @@ from langchain_core.tools import tool
 from .agent import priority_for, validate_evidence
 from .guardrails import EvidenceMismatch, topics, validate_alignment
 from .telemetry import current, traced
+from .privacy import sanitize
 
 
 @dataclass
@@ -108,6 +109,9 @@ def create_tools(state: ToolContext):
         # control equivale a demostrar que todas las afirmaciones son verdaderas.
         validate_evidence(decision, state.hits)
         validate_alignment(decision, state.query)
+        # El modelo también puede devolver datos personales. Filtrar tras comprobar
+        # citas y antes de exponer/guardar el borrador, conservando el contrato tipado.
+        decision = type(decision).model_validate(sanitize(decision.model_dump()))
         decision.needs_review = True
         state.decision = decision
         note_id = None

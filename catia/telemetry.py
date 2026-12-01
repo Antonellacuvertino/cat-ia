@@ -3,30 +3,15 @@ import contextvars
 import functools
 import json
 import os
-import re
 import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
+from .privacy import sanitize
 
 current = contextvars.ContextVar('catia_span', default=None)
 lock = threading.Lock()
-
-
-def sanitize(value):
-    """Enmascara PII también en errores importados; no equivale a anonimización total."""
-    if isinstance(value, dict):
-        return {k: '[SECRETO]' if re.fullmatch(r'(?i)(password|contraseña|clave|token|api[_-]?key|authorization)',k) else sanitize(v) for k,v in value.items()}
-    if isinstance(value, list):
-        return [sanitize(v) for v in value]
-    if not isinstance(value, str):
-        return value
-    value = re.sub(r'[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}', '[EMAIL]', value)
-    value = re.sub(r'\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b', '[RUT]', value)
-    value = re.sub(r'(?i)(password|contraseña|clave|token|api[_-]?key|authorization)\s*[:=]\s*\S+', r'\1=[SECRETO]', value)
-    value = re.sub(r'(?i)\bBearer\s+\S+', 'Bearer [SECRETO]', value)
-    return re.sub(r'\b(?:sk-|ghp_)[A-Za-z0-9_-]{15,}', '[SECRETO]', value)
 
 
 def annotate(**values):

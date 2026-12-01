@@ -5,7 +5,6 @@ Los errores del proveedor terminan en abstención, nunca en una falsa respuesta 
 """
 import hashlib
 import json
-import re
 import time
 import uuid
 from datetime import datetime, timezone
@@ -13,14 +12,12 @@ from datetime import datetime, timezone
 from .config import ROOT
 from .schemas import Decision, Ticket
 from .telemetry import traced, current
+from .privacy import redact_text, sanitize
 
 
 def redact(text):
-    """Oculta patrones conocidos de correo, RUT y secretos etiquetados; no anonimiza todo dato personal."""
-    text = re.sub(r"[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}", "[EMAIL]", text)
-    text = re.sub(r"\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b", "[RUT]", text)
-    text = re.sub(r"(?i)\b(contraseña|password|token|clave)\s*[:=]\s*\S+", r"\1=[SECRETO]", text)
-    return text
+    """Compatibilidad con EA1: usa el mismo filtro que la memoria y la telemetría."""
+    return redact_text(text)
 
 
 def priority_for(ticket):
@@ -82,6 +79,7 @@ class Agent:
             step("generar", self.generator.model)
             # Segundo control: una cita debe existir literalmente en el contexto recuperado.
             validate_evidence(decision, hits)
+            decision = Decision.model_validate(sanitize(decision.model_dump()))
             step("validar_citas", "Identificadores y extractos comprobados; fidelidad semántica requiere revisión")
         except Exception as exc:
             # Un fallo conserva el proveedor declarado: no se fabrica éxito con otro motor.
@@ -117,7 +115,7 @@ class Agent:
             trace = {k: v for k, v in result.items() if k not in {"decision", "sources", "policy"}}
             trace["retrieved_ids"] = [h["id"] for h in hits]
             trace["category"] = decision.category
-            (self.trace_dir / f"{trace_id}.json").write_text(json.dumps(trace, ensure_ascii=False, indent=2), encoding="utf-8")
+            (self.trace_dir / f"{trace_id}.json").write_text(json.dumps(sanitize(trace), ensure_ascii=False, indent=2), encoding="utf-8")
         return result
 
 
@@ -235,5 +233,5 @@ class ConversationAgent(Agent):
             trace = {k: v for k, v in result.items() if k not in {"decision", "sources", "policy", "memory"}}
             trace["retrieved_ids"] = [h["id"] for h in state.hits]
             trace["category"] = state.decision.category
-            (self.trace_dir / f"{result['trace_id']}.json").write_text(json.dumps(trace, ensure_ascii=False, indent=2), encoding="utf-8")
+            (self.trace_dir / f"{result['trace_id']}.json").write_text(json.dumps(sanitize(trace), ensure_ascii=False, indent=2), encoding="utf-8")
         return result

@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "provider": "demo",
+  "checks": [
+    "Consulta ficticia procesada en formulario",
+    "Memoria visible con RUT y correo sustituidos",
+    "Vencimiento visible",
+    "Hilo inexistente elimina vista anterior y permite reiniciar"
+  ],
+  "scope": "Caducidad por reloj probada en test_privacy; aquí se comprueba interfaz y rama 404."
+}

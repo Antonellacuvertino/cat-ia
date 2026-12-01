@@ -9,10 +9,15 @@ let busy = false;
 async function loadMemory(){
   if(!sessionId){$('session-label').textContent='Nueva conversación';return;}
   const response=await fetch('/api/sessions/'+sessionId);
-  if(response.status===404){sessionId=null;localStorage.removeItem('catia-session-id');$('session-label').textContent='Nueva conversación';return;}
+  if(response.status===404){
+    sessionId=null;latest=null;localStorage.removeItem('catia-session-id');
+    $('session-label').textContent='Hilo eliminado o vencido. Inicia una nueva conversación.';
+    $('history').replaceChildren();$('memory-summary').textContent='Sin memoria anterior.';
+    $('result').hidden=true;$('empty').hidden=false;$('evidence-section').hidden=true;return;
+  }
   if(!response.ok)throw Error('No se pudo leer la memoria local.');
   const data=await response.json();
-  $('session-label').textContent='Hilo '+sessionId.slice(0,8)+' · '+data.turn_count+' intercambios';
+  $('session-label').textContent='Hilo '+sessionId.slice(0,8)+' · '+data.turn_count+' intercambios'+(data.expires_at?' · Vence: '+new Date(data.expires_at).toLocaleString('es-CL'):'');
   $('memory-summary').textContent=data.summary || 'Aún no hay intercambios antiguos para resumir.';
   $('history').replaceChildren(...data.turns.map(t=>{const row=el('li');row.append(el('strong','Operador: '),el('span',t.user),el('p','Borrador anterior ('+t.status+'): '+t.assistant));return row;}));
 }
@@ -36,6 +41,7 @@ const examples = {
 };
 // Crea nodos con textContent: el texto del modelo se muestra como texto y no como HTML ejecutable.
 const el = (tag, text, cls) => {const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+$('ticket').insertAdjacentElement('afterend', el('p', 'Filtramos patrones de RUT, correo y secretos antes del modelo y al guardar. Evita incluir datos personales: el filtro no reconoce todos. El historial tiene vencimiento.', 'field-note'));
 // Actualiza el contador al escribir; la validación definitiva también existe en el servidor.
 $('ticket').addEventListener('input',()=>{$('count').textContent=`${$('ticket').value.length} / 4000`;});
 // Cada botón de ejemplo rellena el textarea y actualiza su contador sin enviar todavía el ticket.
@@ -64,6 +70,7 @@ $('ticket-form').addEventListener('submit',async event=>{
   try{
     // Los nombres de las propiedades coinciden con Ticket en catia/schemas.py.
     const r=await fetch('/api/tickets/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('ticket').value,impact:$('impact').value,service_down:$('down').checked,security_incident:$('security').checked,top_k:Number($('top-k').value),source_filter:$('filter').value,session_id:sessionId,orchestration:$('orchestration').value,use_context:$('use-context').checked,allow_demo_fallback:$('fallback').checked})});
+    if(r.status===404){await loadMemory();throw Error('El hilo fue eliminado o venció. Vuelve a enviar la consulta para iniciar uno nuevo.');}
     if(!r.ok)throw Error('La solicitud no pudo procesarse ('+r.status+'). Revisa los datos o la conexión del servidor.');
     // Solo una respuesta HTTP válida se guarda y pasa a render(); finally rehabilita el botón.
     latest=await r.json();sessionId=latest.session_id;localStorage.setItem('catia-session-id',sessionId);render(latest);await loadMemory();
