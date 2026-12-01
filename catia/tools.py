@@ -7,6 +7,7 @@ from langchain_core.tools import tool
 
 from .agent import priority_for, validate_evidence
 from .guardrails import EvidenceMismatch, topics, validate_alignment
+from .telemetry import current, traced
 
 
 @dataclass
@@ -32,6 +33,7 @@ class ToolContext:
     store: object = None
     session_id: str | None = None
     use_history: bool = False
+    trace_parent: object = field(default_factory=lambda: current.get())
 
 
 def create_tools(state: ToolContext):
@@ -86,17 +88,22 @@ def create_tools(state: ToolContext):
         """Genera y valida un borrador con las evidencias recuperadas en esta solicitud.
 
         No recibe citas del planificador: utiliza únicamente el estado de recuperación.
-        Requiere búsqueda y política completadas. La memoria nunca es fuente citable.
+        Requiere búsqueda completada. SLA es opcional en el plan; la prioridad final
+        siempre se aplica por código. La memoria nunca es fuente citable.
         """
-        required = {"tool_search_knowledge_base", "tool_check_sla_policy"}
+        required = {"tool_search_knowledge_base"}
         # Esta precondición se comprueba aunque el planificador intente saltarse pasos.
         if not required.issubset(state.completed):
-            raise ValueError("Faltan búsqueda o política antes de redactar")
+            raise ValueError("Falta búsqueda antes de redactar")
         if not state.hits:
             # Una ausencia de fuentes es una abstención de negocio, no un error HTTP.
             return {"status": "insufficient_context", "draft_created": False}
         start = time.perf_counter()
-        decision, state.usage = state.generator.generate(state.clean, state.hits, "v4", memory=state.memory)
+        try:
+            decision, state.usage = state.generator.generate(state.clean, state.hits, "v4", memory=state.memory)
+        finally:
+            # Inferencia consumida, incluso si el proveedor o la validación posterior falla.
+            state.generation_ms += (time.perf_counter() - start) * 1000
         # Primero verificamos existencia textual; luego coherencia temática. Ningún
         # control equivale a demostrar que todas las afirmaciones son verdaderas.
         validate_evidence(decision, state.hits)
@@ -108,7 +115,6 @@ def create_tools(state: ToolContext):
             # Escritura efectiva en SQLite tras validar. El UUID devuelto permite
             # demostrar que se guardó un borrador, sin afirmar que se envió al cliente.
             note_id = state.store.save_draft(state.session_id, state.clean, decision.model_dump())
-        state.generation_ms += (time.perf_counter() - start) * 1000
         return {"status": "draft", "category": decision.category,
                 "citation_count": len(decision.citations), "human_approval_required": True,
                 "saved_draft_id": note_id, "write_target": "SQLite case_notes" if note_id else None}
@@ -128,6 +134,7 @@ def arguments_for(name: str, state: ToolContext) -> dict:
     raise ValueError("Herramienta no permitida")
 
 
+@traced('tool')
 def execute_tool(name: str, state: ToolContext, registry: dict, actor: str) -> dict:
     """Invoca el contrato LangChain y registra observaciones breves, no razonamiento privado."""
     if name not in registry or name in state.completed:

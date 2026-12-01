@@ -9,6 +9,7 @@ import os
 import httpx
 
 from .tools import create_tools, execute_tool
+from .telemetry import traced, annotate
 
 # Los nombres coinciden con el catálogo de tools.py: el modelo elige un nombre,
 # pero arguments_for() construye sus argumentos con datos validados del ticket.
@@ -17,6 +18,7 @@ SLA = "tool_check_sla_policy"
 DRAFT = "tool_draft_response"
 
 
+@traced('llm.plan')
 def select_action(state, available):
     """Solicita al LLM una acción enumerada; los argumentos se vinculan en código a datos validados."""
     if state.generator.name == "demo" or len(available) == 1:
@@ -33,6 +35,7 @@ def select_action(state, available):
                                                                "completed": state.completed}, ensure_ascii=False)}],
         "options": {"temperature": 0, "num_predict": 80, "num_ctx": 2048}}, timeout=60)
     response.raise_for_status()
+    annotate(tokens_in=response.json().get('prompt_eval_count'), tokens_out=response.json().get('eval_count'))
     action = json.loads(response.json()["message"]["content"])["tool"]
     if action not in available:
         raise ValueError("Planificador seleccionó una herramienta no permitida")
@@ -43,9 +46,13 @@ def run_react(state, planner=select_action):
     """Observa, elige, actúa y vuelve a evaluar precondiciones; máximo tres herramientas distintas."""
     registry = create_tools(state)
     for _ in range(3):
-        # Búsqueda y política pueden intercambiar su orden; redactar/guardar
-        # solo se habilita cuando ambas terminaron. No es un plan abierto.
+        # Búsqueda y política pueden intercambiar su orden. La búsqueda es la
+        # precondición para redactar; consultar SLA es una decisión del planificador.
         available = [name for name in [SEARCH, SLA] if name not in state.completed]
+        # Tras recuperar, el modelo puede redactar o consultar SLA. La prioridad
+        # final sigue calculándose por reglas aunque no solicite esa herramienta.
+        if SEARCH in state.completed and available:
+            available.append(DRAFT)
         if not available:
             available = [DRAFT]
         action = planner(state, available)
@@ -53,6 +60,8 @@ def run_react(state, planner=select_action):
             raise ValueError("Acción fuera del plan permitido")
         # Ejecutar actualiza completed, hits, decision y los eventos compartidos.
         execute_tool(action, state, registry, "Agente ReAct")
+        if action == DRAFT:
+            break
     if DRAFT not in state.completed:
         raise ValueError("Plan incompleto")
     return "langchain-react-demo" if state.generator.name == "demo" else "langchain-react-ollama"
@@ -82,11 +91,13 @@ def run_crew(state):
             # Cada rol tiene su propio contador de llamadas para limitar reintentos.
             super().__init__(model=state.generator.model, temperature=0)
             self.tool_name, self.action_name, self.calls = tool_name, action_name, 0
+            self.trace_parent = state.trace_parent
 
         def supports_function_calling(self):
             """CrewAI usa su protocolo textual Action/Observation en este adaptador."""
             return False
 
+        @traced('llm.crew')
         def call(self, messages, tools=None, callbacks=None, available_functions=None, **kwargs):
             """Limita llamadas por rol y devuelve únicamente una salida de protocolo para CrewAI."""
             self.calls += 1
@@ -109,6 +120,7 @@ def run_crew(state):
                            "required": ["action"], "additionalProperties": False},
                 "options": {"temperature": 0, "num_predict": 80, "num_ctx": 4096}}, timeout=90)
             response.raise_for_status()
+            annotate(tokens_in=response.json().get('prompt_eval_count'), tokens_out=response.json().get('eval_count'))
             action = json.loads(response.json()["message"]["content"])["action"]
             if action != self.action_name:
                 raise ValueError("Herramienta fuera del alcance del rol")

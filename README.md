@@ -1,5 +1,34 @@
 # CAT-IA · Soporte con evidencia
 
+## EP3 · Observabilidad
+
+Ejecuta `iniciar.bat` y abre **http://127.0.0.1:8000/ep3**. Incluye métricas por escenario y carga local de JSONL del docente con árbol de spans. ET figura únicamente como propuesta; no se implementó carga de documentos al RAG.
+
+- [Contrato JSONL, métricas y pendientes de validación](docs/ep3_registros.md).
+- [Recomendaciones y propuesta de ET](docs/recomendaciones.md).
+- Generar evidencia: `.\.venv\Scripts\python.exe -m scripts.evaluate_ep3 --provider demo` (o `ollama` para inferencia local).
+- Pruebas: `.\.venv\Scripts\python.exe -m pytest -q tests --junitxml=reports/tests_ep3.xml`.
+
+La evidencia separa simulador e inferencia real. Las puntuaciones de calidad proceden de revisión asistida documentada y requieren validación independiente de las estudiantes; no son un certificado de fidelidad.
+
+### Registros para interpretación en vivo
+
+`runtime/traces.jsonl` guarda **un span terminado por línea UTF-8**. `trace_id` une un turno; `span_id` identifica un paso; `parent_span_id` enlaza su padre (la raíz lleva `null`). Ejemplo de contrato, sin datos reales:
+
+```json
+{"schema_version":1,"trace_id":"ejemplo","span_id":"turno-1","parent_span_id":null,"name":"turn","scenario":"interactive","started_at":"2026-12-01T12:00:00+00:00","latency_ms":125.4,"tokens_in":null,"tokens_out":null,"ok":true,"error_type":null,"error_message":null}
+```
+
+Los hijos pueden escribirse antes que el padre. `ok=true,count=0` en búsqueda significa ausencia de evidencia; `ok=false,error_type="ReadTimeout"` significa una excepción real. Tokens desconocidos quedan `null`, nunca cero inventado. El dashboard suma solo tokens conocidos y no suma latencias de padres e hijos. `quality` es opcional y requiere evaluación explícita.
+
+En **EP3 → Archivo de spans**, selecciona el JSONL del docente o `runtime/traces.jsonl`: se procesa localmente. Debe contener trazas completas, con padres presentes y sin duplicados/ciclos; máximo 10 MB, 20000 spans y 100 niveles. El contrato completo y sus campos opcionales están en [ep3_registros.md](docs/ep3_registros.md). Para ensayar, usa **Abrir evidencia incluida**, que carga `reports/ep3_traces.jsonl`. Una nueva ejecución del evaluador escribe su archivo por proveedor y conserva esa muestra revisada.
+
+Regenerar documentos: `.\.venv\Scripts\python.exe -m scripts.build_ep3_documents`. La revisión de nuevas respuestas requiere leer su evidencia y anotar criterios; no basta ejecutar un script para certificar fidelidad.
+
+![Dashboard EP3](docs/ep3_dashboard.png)
+
+[Hallazgos y métricas](docs/ep3_hallazgos.md) · [Presentación EP3](docs/presentacion_EP3_CAT-IA.pdf) · [Guion individual](docs/ep3_guion.md).
+
 Asistente de soporte para **Nexo TI**, una organización ficticia. Clasifica solicitudes, recupera documentación interna y externa y prepara respuestas con citas para revisión humana. La Experiencia 2 incorpora memoria de conversación y coordinación de herramientas.
 
 **Autoras:** Antonella Cuvertino y Miriam Hammami

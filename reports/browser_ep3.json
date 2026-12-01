@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": [
+    "Archivo JSONL cargado mediante selector de archivos",
+    "Seis turnos y métricas de calidad visibles",
+    "Filtro y diagnóstico ConnectError correctos",
+    "Rechaza JSON inválido, duración negativa y duplicados",
+    "Rechaza ciclos y profundidad excesiva; muestra tokens por turno",
+    "Vista móvil sin desbordamiento"
+  ]
+}

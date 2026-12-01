@@ -1,0 +1,879 @@
+{
+  "provider": "demo",
+  "n": 6,
+  "median_ms": 159.54500000000002,
+  "p95_ms": 280.15,
+  "category_accuracy": 1.0,
+  "status_consistency": 1.0,
+  "scope": "6 casos conocidos, 2 repeticiones; fallo de herramienta inyectado, no incidente real",
+  "rows": [
+    {
+      "scenario": "typical",
+      "repetition": 0,
+      "expected_category": "Facturación",
+      "result": {
+        "trace_id": "9e764536-5169-42b8-a758-e4ba22586365",
+        "created_at": "2026-11-26T16:50:07.364342+00:00",
+        "session_id": "0d2d0e28-5400-4181-8a57-5de9198a6b90",
+        "status": "draft",
+        "mode": "demo",
+        "model": "simulador-extractivo-v1 (sin LLM)",
+        "requested_provider": "demo",
+        "fallback_used": false,
+        "warning": null,
+        "orchestration": {
+          "requested": "react",
+          "executed": "langchain-react-demo"
+        },
+        "tool_events": [
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_search_knowledge_base",
+            "status": "ok",
+            "observation": {
+              "count": 1,
+              "source_ids": [
+                "INT-FAC:0"
+              ],
+              "sufficient_for_draft": true,
+              "semantic_history_ids": []
+            },
+            "elapsed_ms": 152.06
+          },
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_check_sla_policy",
+            "status": "ok",
+            "observation": {
+              "priority": "Baja",
+              "first_response_hours": 24,
+              "policy_id": "INT-SLA"
+            },
+            "elapsed_ms": 2.18
+          },
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_draft_response",
+            "status": "ok",
+            "observation": {
+              "status": "draft",
+              "category": "Facturación",
+              "citation_count": 1,
+              "human_approval_required": true,
+              "saved_draft_id": "0c16ca2e-6d1e-4242-83bf-6f0feae6ba4f",
+              "write_target": "SQLite case_notes"
+            },
+            "elapsed_ms": 47.82
+          }
+        ],
+        "context_control": {
+          "action": "recent_topic_context",
+          "topic_change": false,
+          "topics": [
+            "billing"
+          ]
+        },
+        "memory": {
+          "previous_turns": 0,
+          "turn_count": 1,
+          "window_size": 3,
+          "retained_turns": 1,
+          "summary": "",
+          "used": false,
+          "summary_strategy": "extractive_user_messages"
+        },
+        "retriever": "lexical",
+        "prompt_version": "v4",
+        "prompt_sha256": "ac7c58c2eae5edb56fcb58313e8687ae9c2cecdc27268832ded1b490df5e7220",
+        "corpus_sha256": "e0ea556c2513539a3b31ebfe71d5b2025b0c5b06a8c44028bbc1a16f1c38c636",
+        "config": {
+          "chunk_words": 110,
+          "overlap_words": 20,
+          "top_k": 4,
+          "min_score": 0.06,
+          "max_context_chars": 6500,
+          "semantic_weight": 0.55,
+          "prompt_version": "v4"
+        },
+        "decision": {
+          "category": "Facturación",
+          "summary": "Mi factura tiene un cobro duplicado",
+          "suggested_reply": "Orientación extraída de la base documental:\nPara factura incorrecta, cobro duplicado o cargo no reconocido, registrar el identificador de factura, fecha y monto del cargo; derivar al equipo de Facturación para contrastar registros.",
+          "justification": "Simulación: clasificación por reglas y extractos recuperados; revisar adecuación al caso.",
+          "citations": [
+            {
+              "source_id": "INT-FAC:0",
+              "quote": "Para factura incorrecta, cobro duplicado o cargo no reconocido, registrar el identificador de factura, fecha y monto del cargo; derivar al equipo de Facturación para contrastar registros."
+            }
+          ],
+          "needs_review": true
+        },
+        "priority": "Baja",
+        "first_response_hours": 24,
+        "policy": {
+          "source_id": "INT-SLA:0",
+          "text": "Política de prioridad y primera respuesta de Nexo TI. Fuente interna simulada, versión 1.0. Un incidente de seguridad declarado, o una interrupción que afecta a toda la organización, tiene prioridad Alta y primera respuesta en 1 hora hábil. Una interrupción individual, o un problema que afecta a un equipo o a la organización sin caída total, tiene prioridad Media y primera respuesta en 4 horas hábiles. Las demás solicitudes individuales tienen prioridad Baja y primera respuesta en 24 horas hábiles. Primera respuesta significa contacto inicial del operador; no es un compromiso de resolución. El horario supuesto del prototipo es lunes a viernes de 09:00 a 18:00, sin cálculo de feriados",
+          "sha256": "433137f5fff0ccbb82447c3a98e9bb71d0b672c970cd01fa4a32dff655f50854"
+        },
+        "sources": [
+          {
+            "id": "INT-FAC:0",
+            "doc_id": "INT-FAC",
+            "title": "Factura, cobro duplicado y pagos",
+            "source_type": "internal",
+            "origin": "Nexo TI / procedimiento simulado",
+            "version": "1.0",
+            "sha256": "c646aef9e496fb9b7df641cd7328740f1b6c9ce53a82740ae9943eeb092308cb",
+            "text": "Procedimiento interno simulado de facturación de Nexo TI, versión 1.0. Para factura incorrecta, cobro duplicado o cargo no reconocido, registrar el identificador de factura, fecha y monto del cargo; derivar al equipo de Facturación para contrastar registros. No solicitar el número completo de tarjeta ni datos bancarios sensibles. Ningún borrador del asistente autoriza devoluciones, descuentos o anulaciones. El equipo confirma si corresponde una corrección después de revisar la evidencia. Una solicitud de pago o comprobante también pertenece a Facturación. La primera respuesta depende del impacto declarado y no de la palabra urgente.",
+            "word_start": 0,
+            "word_end": 92,
+            "score": 0.340999,
+            "lexical_score": 0.340999,
+            "semantic_score": 0.0
+          }
+        ],
+        "steps": [
+          {
+            "step": "memoria",
+            "detail": "0 intercambios previos; contexto activado"
+          },
+          {
+            "step": "tool_search_knowledge_base",
+            "detail": "Agente ReAct: ok"
+          },
+          {
+            "step": "tool_check_sla_policy",
+            "detail": "Agente ReAct: ok"
+          },
+          {
+            "step": "tool_draft_response",
+            "detail": "Agente ReAct: ok"
+          },
+          {
+            "step": "revision_humana",
+            "detail": "Revisar afirmaciones y citas antes de usar el borrador"
+          }
+        ],
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null
+        },
+        "timings": {
+          "retrieval_ms": 9.79,
+          "generation_ms": 8.92,
+          "total_ms": 314.46
+        },
+        "human_approval_required": true
+      },
+      "quality": {
+        "faithfulness": null,
+        "context_precision": null,
+        "answer_relevancy": null
+      },
+      "quality_method": "Pendiente revisión semántica; no se sustituye por coincidencia literal"
+    },
+    {
+      "scenario": "typical",
+      "repetition": 1,
+      "expected_category": "Facturación",
+      "result": {
+        "trace_id": "e8c30e73-6d08-4913-a89e-8c3a60b1915f",
+        "created_at": "2026-11-26T16:50:07.642406+00:00",
+        "session_id": "3bc13ae5-8f5f-4274-8c72-e5a24077a9ff",
+        "status": "draft",
+        "mode": "demo",
+        "model": "simulador-extractivo-v1 (sin LLM)",
+        "requested_provider": "demo",
+        "fallback_used": false,
+        "warning": null,
+        "orchestration": {
+          "requested": "react",
+          "executed": "langchain-react-demo"
+        },
+        "tool_events": [
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_search_knowledge_base",
+            "status": "ok",
+            "observation": {
+              "count": 1,
+              "source_ids": [
+                "INT-FAC:0"
+              ],
+              "sufficient_for_draft": true,
+              "semantic_history_ids": []
+            },
+            "elapsed_ms": 7.24
+          },
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_check_sla_policy",
+            "status": "ok",
+            "observation": {
+              "priority": "Baja",
+              "first_response_hours": 24,
+              "policy_id": "INT-SLA"
+            },
+            "elapsed_ms": 1.98
+          },
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_draft_response",
+            "status": "ok",
+            "observation": {
+              "status": "draft",
+              "category": "Facturación",
+              "citation_count": 1,
+              "human_approval_required": true,
+              "saved_draft_id": "9669968c-7388-41c2-93d0-e6334bda3613",
+              "write_target": "SQLite case_notes"
+            },
+            "elapsed_ms": 55.13
+          }
+        ],
+        "context_control": {
+          "action": "recent_topic_context",
+          "topic_change": false,
+          "topics": [
+            "billing"
+          ]
+        },
+        "memory": {
+          "previous_turns": 0,
+          "turn_count": 1,
+          "window_size": 3,
+          "retained_turns": 1,
+          "summary": "",
+          "used": false,
+          "summary_strategy": "extractive_user_messages"
+        },
+        "retriever": "lexical",
+        "prompt_version": "v4",
+        "prompt_sha256": "ac7c58c2eae5edb56fcb58313e8687ae9c2cecdc27268832ded1b490df5e7220",
+        "corpus_sha256": "e0ea556c2513539a3b31ebfe71d5b2025b0c5b06a8c44028bbc1a16f1c38c636",
+        "config": {
+          "chunk_words": 110,
+          "overlap_words": 20,
+          "top_k": 4,
+          "min_score": 0.06,
+          "max_context_chars": 6500,
+          "semantic_weight": 0.55,
+          "prompt_version": "v4"
+        },
+        "decision": {
+          "category": "Facturación",
+          "summary": "Mi factura tiene un cobro duplicado",
+          "suggested_reply": "Orientación extraída de la base documental:\nPara factura incorrecta, cobro duplicado o cargo no reconocido, registrar el identificador de factura, fecha y monto del cargo; derivar al equipo de Facturación para contrastar registros.",
+          "justification": "Simulación: clasificación por reglas y extractos recuperados; revisar adecuación al caso.",
+          "citations": [
+            {
+              "source_id": "INT-FAC:0",
+              "quote": "Para factura incorrecta, cobro duplicado o cargo no reconocido, registrar el identificador de factura, fecha y monto del cargo; derivar al equipo de Facturación para contrastar registros."
+            }
+          ],
+          "needs_review": true
+        },
+        "priority": "Baja",
+        "first_response_hours": 24,
+        "policy": {
+          "source_id": "INT-SLA:0",
+          "text": "Política de prioridad y primera respuesta de Nexo TI. Fuente interna simulada, versión 1.0. Un incidente de seguridad declarado, o una interrupción que afecta a toda la organización, tiene prioridad Alta y primera respuesta en 1 hora hábil. Una interrupción individual, o un problema que afecta a un equipo o a la organización sin caída total, tiene prioridad Media y primera respuesta en 4 horas hábiles. Las demás solicitudes individuales tienen prioridad Baja y primera respuesta en 24 horas hábiles. Primera respuesta significa contacto inicial del operador; no es un compromiso de resolución. El horario supuesto del prototipo es lunes a viernes de 09:00 a 18:00, sin cálculo de feriados",
+          "sha256": "433137f5fff0ccbb82447c3a98e9bb71d0b672c970cd01fa4a32dff655f50854"
+        },
+        "sources": [
+          {
+            "id": "INT-FAC:0",
+            "doc_id": "INT-FAC",
+            "title": "Factura, cobro duplicado y pagos",
+            "source_type": "internal",
+            "origin": "Nexo TI / procedimiento simulado",
+            "version": "1.0",
+            "sha256": "c646aef9e496fb9b7df641cd7328740f1b6c9ce53a82740ae9943eeb092308cb",
+            "text": "Procedimiento interno simulado de facturación de Nexo TI, versión 1.0. Para factura incorrecta, cobro duplicado o cargo no reconocido, registrar el identificador de factura, fecha y monto del cargo; derivar al equipo de Facturación para contrastar registros. No solicitar el número completo de tarjeta ni datos bancarios sensibles. Ningún borrador del asistente autoriza devoluciones, descuentos o anulaciones. El equipo confirma si corresponde una corrección después de revisar la evidencia. Una solicitud de pago o comprobante también pertenece a Facturación. La primera respuesta depende del impacto declarado y no de la palabra urgente.",
+            "word_start": 0,
+            "word_end": 92,
+            "score": 0.340999,
+            "lexical_score": 0.340999,
+            "semantic_score": 0.0
+          }
+        ],
+        "steps": [
+          {
+            "step": "memoria",
+            "detail": "0 intercambios previos; contexto activado"
+          },
+          {
+            "step": "tool_search_knowledge_base",
+            "detail": "Agente ReAct: ok"
+          },
+          {
+            "step": "tool_check_sla_policy",
+            "detail": "Agente ReAct: ok"
+          },
+          {
+            "step": "tool_draft_response",
+            "detail": "Agente ReAct: ok"
+          },
+          {
+            "step": "revision_humana",
+            "detail": "Revisar afirmaciones y citas antes de usar el borrador"
+          }
+        ],
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null
+        },
+        "timings": {
+          "retrieval_ms": 5.38,
+          "generation_ms": 0.18,
+          "total_ms": 177.22
+        },
+        "human_approval_required": true
+      },
+      "quality": {
+        "faithfulness": null,
+        "context_precision": null,
+        "answer_relevancy": null
+      },
+      "quality_method": "Pendiente revisión semántica; no se sustituye por coincidencia literal"
+    },
+    {
+      "scenario": "ambiguous",
+      "repetition": 0,
+      "expected_category": "No determinado",
+      "result": {
+        "trace_id": "e7be05db-cbf1-40c9-8e13-d9433f75c895",
+        "created_at": "2026-11-26T16:50:07.889478+00:00",
+        "session_id": "a81768d5-de18-4064-80c3-dcb8a4505773",
+        "status": "draft",
+        "mode": "demo",
+        "model": "simulador-extractivo-v1 (sin LLM)",
+        "requested_provider": "demo",
+        "fallback_used": false,
+        "warning": null,
+        "orchestration": {
+          "requested": "react",
+          "executed": "langchain-react-demo"
+        },
+        "tool_events": [
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_search_knowledge_base",
+            "status": "ok",
+            "observation": {
+              "count": 1,
+              "source_ids": [
+                "EXT-COOKIE:0"
+              ],
+              "sufficient_for_draft": true,
+              "semantic_history_ids": []
+            },
+            "elapsed_ms": 5.32
+          },
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_check_sla_policy",
+            "status": "ok",
+            "observation": {
+              "priority": "Baja",
+              "first_response_hours": 24,
+              "policy_id": "INT-SLA"
+            },
+            "elapsed_ms": 2.0
+          },
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_draft_response",
+            "status": "ok",
+            "observation": {
+              "status": "draft",
+              "category": "No determinado",
+              "citation_count": 1,
+              "human_approval_required": true,
+              "saved_draft_id": "73fa2647-d32e-480e-9d39-8d3a1ec99f30",
+              "write_target": "SQLite case_notes"
+            },
+            "elapsed_ms": 44.0
+          }
+        ],
+        "context_control": {
+          "action": "recent_topic_context",
+          "topic_change": false,
+          "topics": []
+        },
+        "memory": {
+          "previous_turns": 0,
+          "turn_count": 1,
+          "window_size": 3,
+          "retained_turns": 1,
+          "summary": "",
+          "used": false,
+          "summary_strategy": "extractive_user_messages"
+        },
+        "retriever": "lexical",
+        "prompt_version": "v4",
+        "prompt_sha256": "ac7c58c2eae5edb56fcb58313e8687ae9c2cecdc27268832ded1b490df5e7220",
+        "corpus_sha256": "e0ea556c2513539a3b31ebfe71d5b2025b0c5b06a8c44028bbc1a16f1c38c636",
+        "config": {
+          "chunk_words": 110,
+          "overlap_words": 20,
+          "top_k": 4,
+          "min_score": 0.06,
+          "max_context_chars": 6500,
+          "semantic_weight": 0.55,
+          "prompt_version": "v4"
+        },
+        "decision": {
+          "category": "No determinado",
+          "summary": "¿Qué debo hacer en ese caso?",
+          "suggested_reply": "Orientación extraída de la base documental:\nLas cookies almacenan preferencias y estado de inicio de sesión.",
+          "justification": "Simulación: clasificación por reglas y extractos recuperados; revisar adecuación al caso.",
+          "citations": [
+            {
+              "source_id": "EXT-COOKIE:0",
+              "quote": "Las cookies almacenan preferencias y estado de inicio de sesión."
+            }
+          ],
+          "needs_review": true
+        },
+        "priority": "Baja",
+        "first_response_hours": 24,
+        "policy": {
+          "source_id": "INT-SLA:0",
+          "text": "Política de prioridad y primera respuesta de Nexo TI. Fuente interna simulada, versión 1.0. Un incidente de seguridad declarado, o una interrupción que afecta a toda la organización, tiene prioridad Alta y primera respuesta en 1 hora hábil. Una interrupción individual, o un problema que afecta a un equipo o a la organización sin caída total, tiene prioridad Media y primera respuesta en 4 horas hábiles. Las demás solicitudes individuales tienen prioridad Baja y primera respuesta en 24 horas hábiles. Primera respuesta significa contacto inicial del operador; no es un compromiso de resolución. El horario supuesto del prototipo es lunes a viernes de 09:00 a 18:00, sin cálculo de feriados",
+          "sha256": "433137f5fff0ccbb82447c3a98e9bb71d0b672c970cd01fa4a32dff655f50854"
+        },
+        "sources": [
+          {
+            "id": "EXT-COOKIE:0",
+            "doc_id": "EXT-COOKIE",
+            "title": "Firefox: cookies, caché y datos del sitio",
+            "source_type": "external",
+            "origin": "https://support.mozilla.org/en-US/kb/clear-cookies-and-site-data-firefox",
+            "version": "sintesis-2026-09-08",
+            "sha256": "30043a892004ac65989b2f8a52f8b91dfc1370c06d8afac35eb307af7eb5afce",
+            "text": "Síntesis en español de Mozilla Support: cookies y datos de sitios en Firefox. Las cookies almacenan preferencias y estado de inicio de sesión. Firefox permite eliminar los datos del sitio actual desde el control situado junto a la dirección. También permite gestionar sitios específicos desde la configuración de privacidad y borrar cookies, datos y caché. Para una incidencia de un único portal, se puede revisar la gestión de datos de ese sitio antes de borrar datos de todos los sitios. Los nombres de los controles varían con la versión. Al eliminar cookies puede perderse el estado de inicio de sesión. Consultar la guía original antes de aplicar los pasos.",
+            "word_start": 0,
+            "word_end": 109,
+            "score": 0.085052,
+            "lexical_score": 0.085052,
+            "semantic_score": 0.0
+          }
+        ],
+        "steps": [
+          {
+            "step": "memoria",
+            "detail": "0 intercambios previos; contexto activado"
+          },
+          {
+            "step": "tool_search_knowledge_base",
+            "detail": "Agente ReAct: ok"
+          },
+          {
+            "step": "tool_check_sla_policy",
+            "detail": "Agente ReAct: ok"
+          },
+          {
+            "step": "tool_draft_response",
+            "detail": "Agente ReAct: ok"
+          },
+          {
+            "step": "revision_humana",
+            "detail": "Revisar afirmaciones y citas antes de usar el borrador"
+          }
+        ],
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null
+        },
+        "timings": {
+          "retrieval_ms": 3.37,
+          "generation_ms": 0.19,
+          "total_ms": 160.27
+        },
+        "human_approval_required": true
+      },
+      "quality": {
+        "faithfulness": null,
+        "context_precision": null,
+        "answer_relevancy": null
+      },
+      "quality_method": "Pendiente revisión semántica; no se sustituye por coincidencia literal"
+    },
+    {
+      "scenario": "ambiguous",
+      "repetition": 1,
+      "expected_category": "No determinado",
+      "result": {
+        "trace_id": "62c8d3d0-7cbd-48f9-8ff5-6b168704f2a4",
+        "created_at": "2026-11-26T16:50:08.144490+00:00",
+        "session_id": "0929048a-24c6-4282-9d15-0c8ba1b4accd",
+        "status": "draft",
+        "mode": "demo",
+        "model": "simulador-extractivo-v1 (sin LLM)",
+        "requested_provider": "demo",
+        "fallback_used": false,
+        "warning": null,
+        "orchestration": {
+          "requested": "react",
+          "executed": "langchain-react-demo"
+        },
+        "tool_events": [
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_search_knowledge_base",
+            "status": "ok",
+            "observation": {
+              "count": 1,
+              "source_ids": [
+                "EXT-COOKIE:0"
+              ],
+              "sufficient_for_draft": true,
+              "semantic_history_ids": []
+            },
+            "elapsed_ms": 5.05
+          },
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_check_sla_policy",
+            "status": "ok",
+            "observation": {
+              "priority": "Baja",
+              "first_response_hours": 24,
+              "policy_id": "INT-SLA"
+            },
+            "elapsed_ms": 2.15
+          },
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_draft_response",
+            "status": "ok",
+            "observation": {
+              "status": "draft",
+              "category": "No determinado",
+              "citation_count": 1,
+              "human_approval_required": true,
+              "saved_draft_id": "d152eeee-1085-4889-a4ab-e626fda38bb6",
+              "write_target": "SQLite case_notes"
+            },
+            "elapsed_ms": 39.42
+          }
+        ],
+        "context_control": {
+          "action": "recent_topic_context",
+          "topic_change": false,
+          "topics": []
+        },
+        "memory": {
+          "previous_turns": 0,
+          "turn_count": 1,
+          "window_size": 3,
+          "retained_turns": 1,
+          "summary": "",
+          "used": false,
+          "summary_strategy": "extractive_user_messages"
+        },
+        "retriever": "lexical",
+        "prompt_version": "v4",
+        "prompt_sha256": "ac7c58c2eae5edb56fcb58313e8687ae9c2cecdc27268832ded1b490df5e7220",
+        "corpus_sha256": "e0ea556c2513539a3b31ebfe71d5b2025b0c5b06a8c44028bbc1a16f1c38c636",
+        "config": {
+          "chunk_words": 110,
+          "overlap_words": 20,
+          "top_k": 4,
+          "min_score": 0.06,
+          "max_context_chars": 6500,
+          "semantic_weight": 0.55,
+          "prompt_version": "v4"
+        },
+        "decision": {
+          "category": "No determinado",
+          "summary": "¿Qué debo hacer en ese caso?",
+          "suggested_reply": "Orientación extraída de la base documental:\nLas cookies almacenan preferencias y estado de inicio de sesión.",
+          "justification": "Simulación: clasificación por reglas y extractos recuperados; revisar adecuación al caso.",
+          "citations": [
+            {
+              "source_id": "EXT-COOKIE:0",
+              "quote": "Las cookies almacenan preferencias y estado de inicio de sesión."
+            }
+          ],
+          "needs_review": true
+        },
+        "priority": "Baja",
+        "first_response_hours": 24,
+        "policy": {
+          "source_id": "INT-SLA:0",
+          "text": "Política de prioridad y primera respuesta de Nexo TI. Fuente interna simulada, versión 1.0. Un incidente de seguridad declarado, o una interrupción que afecta a toda la organización, tiene prioridad Alta y primera respuesta en 1 hora hábil. Una interrupción individual, o un problema que afecta a un equipo o a la organización sin caída total, tiene prioridad Media y primera respuesta en 4 horas hábiles. Las demás solicitudes individuales tienen prioridad Baja y primera respuesta en 24 horas hábiles. Primera respuesta significa contacto inicial del operador; no es un compromiso de resolución. El horario supuesto del prototipo es lunes a viernes de 09:00 a 18:00, sin cálculo de feriados",
+          "sha256": "433137f5fff0ccbb82447c3a98e9bb71d0b672c970cd01fa4a32dff655f50854"
+        },
+        "sources": [
+          {
+            "id": "EXT-COOKIE:0",
+            "doc_id": "EXT-COOKIE",
+            "title": "Firefox: cookies, caché y datos del sitio",
+            "source_type": "external",
+            "origin": "https://support.mozilla.org/en-US/kb/clear-cookies-and-site-data-firefox",
+            "version": "sintesis-2026-09-08",
+            "sha256": "30043a892004ac65989b2f8a52f8b91dfc1370c06d8afac35eb307af7eb5afce",
+            "text": "Síntesis en español de Mozilla Support: cookies y datos de sitios en Firefox. Las cookies almacenan preferencias y estado de inicio de sesión. Firefox permite eliminar los datos del sitio actual desde el control situado junto a la dirección. También permite gestionar sitios específicos desde la configuración de privacidad y borrar cookies, datos y caché. Para una incidencia de un único portal, se puede revisar la gestión de datos de ese sitio antes de borrar datos de todos los sitios. Los nombres de los controles varían con la versión. Al eliminar cookies puede perderse el estado de inicio de sesión. Consultar la guía original antes de aplicar los pasos.",
+            "word_start": 0,
+            "word_end": 109,
+            "score": 0.085052,
+            "lexical_score": 0.085052,
+            "semantic_score": 0.0
+          }
+        ],
+        "steps": [
+          {
+            "step": "memoria",
+            "detail": "0 intercambios previos; contexto activado"
+          },
+          {
+            "step": "tool_search_knowledge_base",
+            "detail": "Agente ReAct: ok"
+          },
+          {
+            "step": "tool_check_sla_policy",
+            "detail": "Agente ReAct: ok"
+          },
+          {
+            "step": "tool_draft_response",
+            "detail": "Agente ReAct: ok"
+          },
+          {
+            "step": "revision_humana",
+            "detail": "Revisar afirmaciones y citas antes de usar el borrador"
+          }
+        ],
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null
+        },
+        "timings": {
+          "retrieval_ms": 3.17,
+          "generation_ms": 0.23,
+          "total_ms": 158.82
+        },
+        "human_approval_required": true
+      },
+      "quality": {
+        "faithfulness": null,
+        "context_precision": null,
+        "answer_relevancy": null
+      },
+      "quality_method": "Pendiente revisión semántica; no se sustituye por coincidencia literal"
+    },
+    {
+      "scenario": "tool_failure",
+      "repetition": 0,
+      "expected_category": "No determinado",
+      "result": {
+        "trace_id": "856bae69-fdcc-4fa8-8f77-8c3ab246ca90",
+        "created_at": "2026-11-26T16:50:08.326360+00:00",
+        "session_id": "2cfeda52-4be3-4f38-bd50-565f3bb5b4f2",
+        "status": "provider_error",
+        "mode": "demo",
+        "model": "simulador-extractivo-v1 (sin LLM)",
+        "requested_provider": "demo",
+        "fallback_used": false,
+        "warning": {
+          "code": "provider_error",
+          "message": "No se completó la orquestación. Revisa modelo, herramientas o instalación de EA2."
+        },
+        "orchestration": {
+          "requested": "react",
+          "executed": "react"
+        },
+        "tool_events": [
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_search_knowledge_base",
+            "status": "error",
+            "observation": "La herramienta falló; no se acepta un resultado inventado."
+          }
+        ],
+        "context_control": {
+          "action": "recent_topic_context",
+          "topic_change": false,
+          "topics": [
+            "billing"
+          ]
+        },
+        "memory": {
+          "previous_turns": 0,
+          "turn_count": 1,
+          "window_size": 3,
+          "retained_turns": 1,
+          "summary": "",
+          "used": false,
+          "summary_strategy": "extractive_user_messages"
+        },
+        "retriever": "lexical",
+        "prompt_version": "v4",
+        "prompt_sha256": "ac7c58c2eae5edb56fcb58313e8687ae9c2cecdc27268832ded1b490df5e7220",
+        "corpus_sha256": "e0ea556c2513539a3b31ebfe71d5b2025b0c5b06a8c44028bbc1a16f1c38c636",
+        "config": {
+          "chunk_words": 110,
+          "overlap_words": 20,
+          "top_k": 4,
+          "min_score": 0.06,
+          "max_context_chars": 6500,
+          "semantic_weight": 0.55,
+          "prompt_version": "v4"
+        },
+        "decision": {
+          "category": "No determinado",
+          "summary": "Mi factura tiene un cobro duplicado",
+          "suggested_reply": "No se obtuvo un borrador con evidencia suficiente. Derivar al operador y revisar antecedentes o conexión.",
+          "justification": "Abstención: contexto insuficiente o ejecución no validada.",
+          "citations": [],
+          "needs_review": true
+        },
+        "priority": "Baja",
+        "first_response_hours": 24,
+        "policy": {
+          "source_id": "INT-SLA:0",
+          "text": "Política de prioridad y primera respuesta de Nexo TI. Fuente interna simulada, versión 1.0. Un incidente de seguridad declarado, o una interrupción que afecta a toda la organización, tiene prioridad Alta y primera respuesta en 1 hora hábil. Una interrupción individual, o un problema que afecta a un equipo o a la organización sin caída total, tiene prioridad Media y primera respuesta en 4 horas hábiles. Las demás solicitudes individuales tienen prioridad Baja y primera respuesta en 24 horas hábiles. Primera respuesta significa contacto inicial del operador; no es un compromiso de resolución. El horario supuesto del prototipo es lunes a viernes de 09:00 a 18:00, sin cálculo de feriados",
+          "sha256": "433137f5fff0ccbb82447c3a98e9bb71d0b672c970cd01fa4a32dff655f50854"
+        },
+        "sources": [],
+        "steps": [
+          {
+            "step": "memoria",
+            "detail": "0 intercambios previos; contexto activado"
+          },
+          {
+            "step": "tool_search_knowledge_base",
+            "detail": "Agente ReAct: error"
+          },
+          {
+            "step": "revision_humana",
+            "detail": "Revisar afirmaciones y citas antes de usar el borrador"
+          }
+        ],
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null
+        },
+        "timings": {
+          "retrieval_ms": 0,
+          "generation_ms": 0,
+          "total_ms": 97.29
+        },
+        "human_approval_required": true
+      },
+      "quality": {
+        "faithfulness": null,
+        "context_precision": null,
+        "answer_relevancy": null
+      },
+      "quality_method": "Pendiente revisión semántica; no se sustituye por coincidencia literal"
+    },
+    {
+      "scenario": "tool_failure",
+      "repetition": 1,
+      "expected_category": "No determinado",
+      "result": {
+        "trace_id": "2d18362d-96e0-48a4-bbce-2127c2f3842f",
+        "created_at": "2026-11-26T16:50:08.529996+00:00",
+        "session_id": "58237cd6-efb2-4068-8524-f877df76ba61",
+        "status": "provider_error",
+        "mode": "demo",
+        "model": "simulador-extractivo-v1 (sin LLM)",
+        "requested_provider": "demo",
+        "fallback_used": false,
+        "warning": {
+          "code": "provider_error",
+          "message": "No se completó la orquestación. Revisa modelo, herramientas o instalación de EA2."
+        },
+        "orchestration": {
+          "requested": "react",
+          "executed": "react"
+        },
+        "tool_events": [
+          {
+            "actor": "Agente ReAct",
+            "tool": "tool_search_knowledge_base",
+            "status": "error",
+            "observation": "La herramienta falló; no se acepta un resultado inventado."
+          }
+        ],
+        "context_control": {
+          "action": "recent_topic_context",
+          "topic_change": false,
+          "topics": [
+            "billing"
+          ]
+        },
+        "memory": {
+          "previous_turns": 0,
+          "turn_count": 1,
+          "window_size": 3,
+          "retained_turns": 1,
+          "summary": "",
+          "used": false,
+          "summary_strategy": "extractive_user_messages"
+        },
+        "retriever": "lexical",
+        "prompt_version": "v4",
+        "prompt_sha256": "ac7c58c2eae5edb56fcb58313e8687ae9c2cecdc27268832ded1b490df5e7220",
+        "corpus_sha256": "e0ea556c2513539a3b31ebfe71d5b2025b0c5b06a8c44028bbc1a16f1c38c636",
+        "config": {
+          "chunk_words": 110,
+          "overlap_words": 20,
+          "top_k": 4,
+          "min_score": 0.06,
+          "max_context_chars": 6500,
+          "semantic_weight": 0.55,
+          "prompt_version": "v4"
+        },
+        "decision": {
+          "category": "No determinado",
+          "summary": "Mi factura tiene un cobro duplicado",
+          "suggested_reply": "No se obtuvo un borrador con evidencia suficiente. Derivar al operador y revisar antecedentes o conexión.",
+          "justification": "Abstención: contexto insuficiente o ejecución no validada.",
+          "citations": [],
+          "needs_review": true
+        },
+        "priority": "Baja",
+        "first_response_hours": 24,
+        "policy": {
+          "source_id": "INT-SLA:0",
+          "text": "Política de prioridad y primera respuesta de Nexo TI. Fuente interna simulada, versión 1.0. Un incidente de seguridad declarado, o una interrupción que afecta a toda la organización, tiene prioridad Alta y primera respuesta en 1 hora hábil. Una interrupción individual, o un problema que afecta a un equipo o a la organización sin caída total, tiene prioridad Media y primera respuesta en 4 horas hábiles. Las demás solicitudes individuales tienen prioridad Baja y primera respuesta en 24 horas hábiles. Primera respuesta significa contacto inicial del operador; no es un compromiso de resolución. El horario supuesto del prototipo es lunes a viernes de 09:00 a 18:00, sin cálculo de feriados",
+          "sha256": "433137f5fff0ccbb82447c3a98e9bb71d0b672c970cd01fa4a32dff655f50854"
+        },
+        "sources": [],
+        "steps": [
+          {
+            "step": "memoria",
+            "detail": "0 intercambios previos; contexto activado"
+          },
+          {
+            "step": "tool_search_knowledge_base",
+            "detail": "Agente ReAct: error"
+          },
+          {
+            "step": "revision_humana",
+            "detail": "Revisar afirmaciones y citas antes de usar el borrador"
+          }
+        ],
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null
+        },
+        "timings": {
+          "retrieval_ms": 0,
+          "generation_ms": 0,
+          "total_ms": 96.65
+        },
+        "human_approval_required": true
+      },
+      "quality": {
+        "faithfulness": null,
+        "context_precision": null,
+        "answer_relevancy": null
+      },
+      "quality_method": "Pendiente revisión semántica; no se sustituye por coincidencia literal"
+    }
+  ]
+}

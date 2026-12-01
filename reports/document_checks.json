@@ -36,6 +36,11 @@
       "text_outside_page": []
     },
     {
+      "file": "guion_EP3.pdf",
+      "pages": 2,
+      "text_outside_page": []
+    },
+    {
       "file": "presentacion_CAT-IA.pdf",
       "pages": 13,
       "text_outside_page": []
@@ -43,6 +48,11 @@
     {
       "file": "presentacion_EA2_CAT-IA.pdf",
       "pages": 10,
+      "text_outside_page": []
+    },
+    {
+      "file": "presentacion_EP3_CAT-IA.pdf",
+      "pages": 8,
       "text_outside_page": []
     }
   ],

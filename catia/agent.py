@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 
 from .config import ROOT
 from .schemas import Decision, Ticket
+from .telemetry import traced, current
 
 
 def redact(text):
@@ -130,6 +131,7 @@ class ConversationAgent(Agent):
             raise ValueError("Modo de orquestación inválido")
         self.memory, self.mode = memory, mode
 
+    @traced('turn')
     def run(self, ticket: Ticket):
         """Serializa un hilo, ejecuta sus herramientas y conserva un intercambio redactado."""
         sid = str(ticket.session_id) if ticket.session_id else self.memory.create()
@@ -153,7 +155,9 @@ class ConversationAgent(Agent):
         # Ignorar contexto en una consulta no borra el historial guardado.
         # Solo entradas humanas para búsqueda: nunca se indexan borradores del modelo.
         prior_queries = memory.get("recent_user_messages", [])
-        query = expand_query((" ".join(prior_queries[-1:]) + " " + clean).strip())[:6000]
+        # Dos antecedentes evitan perder el referente cuando el último mensaje
+        # era una continuación genérica («¿qué hago?») dentro del mismo tema.
+        query = expand_query((" ".join(prior_queries[-2:]) + " " + clean).strip())[:6000]
         state = ToolContext(ticket, clean, query, memory, self.retriever, self.generator)
         state.store, state.session_id = self.memory, sid
         # Si cambia el tema no buscamos registros anteriores para esta consulta:
@@ -204,7 +208,7 @@ class ConversationAgent(Agent):
         steps += [{"step": e["tool"], "detail": f"{e['actor']}: {e['status']}"} for e in state.events]
         steps.append({"step": "revision_humana", "detail": "Revisar afirmaciones y citas antes de usar el borrador"})
         result = {
-            "trace_id": str(uuid.uuid4()), "created_at": datetime.now(timezone.utc).isoformat(),
+            "trace_id": current.get()['trace_id'] if current.get() else str(uuid.uuid4()), "created_at": datetime.now(timezone.utc).isoformat(),
             # session_id enlaza varios turnos; trace_id identifica esta ejecución.
             "session_id": sid, "status": status, "mode": state.generator.name, "model": state.generator.model,
             "requested_provider": self.generator.name, "fallback_used": fallback, "warning": warning,

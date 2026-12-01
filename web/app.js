@@ -96,3 +96,7 @@ function render(r){
 $('download').addEventListener('click',()=>{if(!latest)return;const url=URL.createObjectURL(new Blob([JSON.stringify(latest,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='catia-'+latest.trace_id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 // Arranque de la interfaz; el atributo defer del HTML asegura que el DOM ya esté disponible.
 init();
+// EP3 se incorpora a la navegación; ET solo abre la propuesta, sin cargar documentos al RAG.
+for(const [label,url] of [['EP3 · Observabilidad','/ep3'],['ET · Propuesta','/ep3#et']]){
+  const link=el('a',label);link.href=url;document.querySelector('.sidebar nav').append(link);
+}

@@ -13,6 +13,7 @@ import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from .config import RAGConfig, ROOT
+from .telemetry import traced, annotate
 
 STOP_WORDS = "a al algo ante como con cual cuando de del desde donde el ella en entre es esta este esto estos exacta ha hay la las lo los me mi muy no o para pero por que se si sin sobre son su sus tiene un una uno unos y yo cual instante".split()
 
@@ -74,11 +75,13 @@ class OllamaEmbeddings:
         """Conserva la dirección del proveedor y el modelo de embeddings solicitado."""
         self.url, self.model = url.rstrip("/"), model
 
+    @traced('embeddings')
     def encode(self, texts):
         # No hay sustitución silenciosa de embeddings si falla el proveedor.
         """Convierte textos en vectores finitos de norma uno; rechaza respuestas mal formadas."""
         response = httpx.post(self.url + "/api/embed", json={"model": self.model, "input": texts}, timeout=120)
         response.raise_for_status()
+        annotate(tokens_in=response.json().get('prompt_eval_count'), tokens_out=0)
         values = np.asarray(response.json()["embeddings"], dtype=float)
         if values.ndim != 2 or len(values) != len(texts) or not np.isfinite(values).all():
             raise ValueError("Embeddings inválidos")

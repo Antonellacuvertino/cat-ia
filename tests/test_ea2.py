@@ -121,6 +121,25 @@ def test_planner_contract_rejects_unknown_action(ea2, monkeypatch):
         select_action(state, [SEARCH, SLA])
 
 
+def test_react_can_draft_without_calling_sla(ea2, monkeypatch):
+    """Autonomía acotada: omitir la herramienta SLA no permite omitir la política."""
+    state = state_for(ea2)
+    sequence = iter([SEARCH, DRAFT])
+    run_react(state, planner=lambda *_: next(sequence))
+    assert state.completed == [SEARCH, DRAFT]
+    assert state.decision.needs_review
+    # La prioridad pertenece a la respuesta del agente, fuera de Decision del LLM.
+    from catia.agent import priority_for
+    def skip_sla(context):
+        actions = iter([SEARCH, DRAFT])
+        return run_react(context, planner=lambda *_: next(actions))
+    monkeypatch.setattr('catia.orchestration.run_react', skip_sla)
+    ticket = Ticket(text='Mi factura presenta un cobro duplicado', impact='organizacion', service_down=True)
+    result = ea2.run(ticket)
+    assert [e['tool'] for e in result['tool_events']] == [SEARCH, DRAFT]
+    assert (result['priority'], result['first_response_hours']) == priority_for(ticket)
+
+
 def test_provider_fallback_is_opt_in_and_labelled(ea2, monkeypatch):
     """Un fallo real no se oculta: la simulación solo aparece si el operador la permite."""
     ea2.generator = Mock(model="modelo-caido", url="http://local")

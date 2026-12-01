@@ -7,6 +7,7 @@ import httpx
 
 from .config import ROOT
 from .schemas import Decision
+from .telemetry import annotate, traced
 
 
 def build_messages(ticket, hits, version, memory=None):
@@ -34,6 +35,7 @@ class OllamaGenerator:
         self.model = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
         self.url = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 
+    @traced('llm.generate')
     def generate(self, ticket, hits, version, memory=None):
         """Restringe las citas a opciones del contexto y devuelve decisión y uso de tokens."""
         # El mismo contrato de Python se convierte en restricciones para la generación.
@@ -62,6 +64,7 @@ class OllamaGenerator:
         }, timeout=120)
         response.raise_for_status()
         data = response.json()
+        annotate(tokens_in=data.get('prompt_eval_count'), tokens_out=data.get('eval_count'))
         # JSON válido es solo el primer control. tools.py comprobará después que las
         # citas pertenezcan al contexto y que pasen la regla de coherencia temática.
         # Validar otra vez detecta salidas que no respetan el contrato del proyecto.

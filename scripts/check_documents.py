@@ -27,6 +27,9 @@ if __name__=="__main__":
                 doc[index].get_pixmap(matrix=pymupdf.Matrix(1.4,1.4)).save(preview/f"ea2-slide-{index+1}.png")
         if file.name=="11_guion_clase_ea2.pdf":
             doc[0].get_pixmap().save(preview/"guia.png")
+        if file.name=="presentacion_EP3_CAT-IA.pdf":
+            for index in [0, 2, 3]:
+                doc[index].get_pixmap().save(preview/f"ep3-slide-{index+1}.png")
         doc.close()
     report={"checks":checks,"passed":not any(c["text_outside_page"] for c in checks),
             "scope":"Texto dentro de página; muestras raster para revisión visual, no auditoría semántica."}

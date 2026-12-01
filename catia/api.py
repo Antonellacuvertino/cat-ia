@@ -1,6 +1,9 @@
 """API local de demostración y frontend; /docs expone el contrato OpenAPI."""
 import os
 import importlib.util
+import time
+import threading
+from collections import deque
 from pathlib import Path
 from uuid import UUID
 from contextlib import asynccontextmanager
@@ -43,12 +46,23 @@ def create_app(agent=None):
         yield
 
     app = FastAPI(title="CAT-IA · Mesa de soporte EA2", version="2.0.0", lifespan=lifespan)
+    # Presupuesto local por proceso, no por IP: evita crear buckets ilimitados.
+    arrivals, rate_lock = deque(), threading.Lock()
+    rate_limit = max(1,int(os.getenv('CATIA_REQUESTS_PER_MINUTE','20')))
 
     @app.middleware("http")
     async def local_boundary(request: Request, call_next):
         # Impide POST desde páginas ajenas. Este prototipo se sirve solo en loopback.
         """Filtra POST de otro origen y añade cabeceras del navegador; no implementa autenticación."""
         origin = request.headers.get("origin")
+        if request.method=='POST' and request.url.path=='/api/tickets/analyze':
+            from fastapi.responses import JSONResponse
+            with rate_lock:
+                now=time.monotonic()
+                while arrivals and now-arrivals[0]>=60: arrivals.popleft()
+                if len(arrivals)>=rate_limit:
+                    return JSONResponse({'detail':'Límite local de solicitudes; espera un minuto.'},status_code=429,headers={'Retry-After':'60'})
+                arrivals.append(now)
         if request.method in {"POST", "DELETE"} and origin and origin != str(request.base_url).rstrip("/"):
             from fastapi.responses import JSONResponse
             return JSONResponse({"detail": "Origen no permitido"}, status_code=403)
@@ -114,6 +128,19 @@ def create_app(agent=None):
         if not session_store().delete(str(session_id)):
             raise HTTPException(404, "Sesión inexistente")
         return {"deleted": True}
+
+    @app.get('/ep3')
+    def ep3():
+        """Dashboard local; los archivos del docente se procesan solo en el navegador."""
+        return FileResponse(ROOT/'web/ep3.html')
+
+    @app.get('/api/ep3/sample')
+    def ep3_sample():
+        """Sirve únicamente evidencia sintética publicada, nunca runtime del operador."""
+        path=ROOT/'reports/ep3_traces.jsonl'
+        if not path.exists():
+            raise HTTPException(404,'Muestra no disponible; carga tu archivo JSONL con el selector.')
+        return FileResponse(path,media_type='application/x-ndjson')
 
     @app.get("/")
     def home():
