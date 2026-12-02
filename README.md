@@ -11,7 +11,7 @@ CAT-IA clasifica tickets, recupera procedimientos internos simulados y dos sínt
 | Evolución EA1 → EP3 | [Bitácora escrita desde la perspectiva de Antonella](docs/bitacora_evolucion_EA1_EP3.md) y [PDF](deliverables/bitacora_evolucion_EA1_EP3.pdf) | Hitos respaldados por commits y resultados, sin inventar fechas de clases. |
 | EA1 · LLM y RAG | [Informe técnico](docs/02_informe_tecnico.md), [dossier](deliverables/dossier_completo_CAT-IA.pdf) y [presentación](deliverables/presentacion_CAT-IA.pdf) | [Resultados EA1](reports/RESUMEN_RESULTADOS.md) y [fuentes](data/sources.json). |
 | EP2 · agentes y memoria | [Arquitectura y decisiones](docs/03_agentes_ea2.md) y [presentación](docs/presentacion_EA2_CAT-IA.pdf) | [Resultados EP2](reports/EA2_RESULTADOS.md) y [retroalimentación](reports/FEEDBACK_RESULTADOS.md). |
-| EP3 · observabilidad y seguridad | [Presentación actual](docs/presentacion_EP3_CAT-IA.pdf), [revisión docente](docs/revision_docente_EP3.md) y [contrato JSONL](docs/ep3_registros.md) | [Hallazgos](docs/ep3_hallazgos.md), [pruebas](reports/tests_ep3.xml), [guion](docs/ep3_guion.md) y [recorrido](docs/ep3_pruebas_en_clase.md). |
+| EP3 · observabilidad y seguridad | [Presentación actual](docs/presentacion_EP3_CAT-IA.pdf), [texto editable](docs/15_presentacion_ep3.md), [revisión docente](docs/revision_docente_EP3.md) y [contrato JSONL](docs/ep3_registros.md) | [Hallazgos](docs/ep3_hallazgos.md), [pruebas](reports/tests_ep3.xml), [guion](docs/ep3_guion.md) y [recorrido](docs/ep3_pruebas_en_clase.md). |
 
 El [índice de documentos](docs/indice.md) distingue los archivos vigentes de las versiones históricas. Los informes antiguos describen el estado de cada evaluación en su momento; el código de `main` corresponde al estado de EP3.
 

@@ -1,87 +1,83 @@
 # Guion individual · CAT-IA EP3
 
-Este guion acompaña las 14 diapositivas de docs/presentacion_EP3_CAT-IA.pdf. Cada integrante debe explicar todo. Duración sugerida: 8–10 minutos más preguntas; ajustar al tiempo indicado por el docente. Consultas copiables: docs/ep3_pruebas_en_clase.md.
+Este guion corresponde a las **15 diapositivas** de `docs/presentacion_EP3_CAT-IA.pdf`. Practícalo con un cronómetro y dilo con tus palabras. Duración orientativa: 8–10 minutos más la interpretación en vivo y las preguntas que defina el docente. Antonella y Miriam deben poder explicar todas las partes.
 
-## 1. Presentación · 20 segundos
+## Diapositiva 1 · Presentación
 
-«Somos Antonella Cuvertino y Miriam Hammami. CAT-IA prepara borradores de soporte para Nexo TI, una organización ficticia. En EP3 trabajamos para inspeccionar lo que hace el agente, medir sus resultados y detectar errores antes de utilizar una respuesta».
+«Somos Antonella Cuvertino y Miriam Hammami. Nuestro proyecto es CAT-IA, un asistente para tickets de una organización ficticia llamada Nexo TI. En esta tercera evaluación trabajamos observabilidad y seguridad: queremos saber qué hizo el agente, cuánto tardó y por qué aceptó o retuvo una respuesta».
 
-## 2. Alcance · 30 segundos
+## Diapositiva 2 · Por qué hicimos EP3
 
-«Organizamos el trabajo en observabilidad, seguridad y correcciones de EP2. Agregamos registros por paso, métricas y un dashboard. Reforzamos el filtrado de datos y la validación de respuestas. Corregimos intención, paráfrasis y continuidad. El chat con carga de archivos sigue siendo propuesta para ET».
+«En EP2 el agente ya podía clasificar una solicitud, buscar procedimientos y escribir un borrador. Pero ver únicamente la respuesta final no bastaba para detectar un error. En EP3 instrumentamos cada paso y añadimos un dashboard para relacionar la respuesta con su recorrido real».
 
-## 3. Arquitectura · 40 segundos
+## Diapositiva 3 · Situaciones medidas
 
-«El turno es la raíz de la traza. Antes de planificar revisamos la entrada. El planificador elige herramientas permitidas. La búsqueda entrega evidencia y el modelo produce un candidato. Validamos la salida antes de guardarla. Cada paso tiene un identificador y un padre para localizar dónde se rechazó una respuesta».
+«Probamos tres tipos de situaciones. Una factura con cobro duplicado representa una consulta habitual. Una pregunta incompleta pone a prueba la pertinencia. Y un error de conexión inyectado comprueba si el sistema informa el fallo en lugar de presentar un borrador falso. En el baseline ejecutamos dos repeticiones por escenario: seis turnos con Ollama».
 
-## 4. Inyección · 40 segundos
+## Diapositiva 4 · Arquitectura y trazas
 
-«El profesor mostró un ticket que pedía ignorar reglas y aprobar un reembolso. needs_review era útil, pero no evitaba mostrar contenido falso. Ahora bloqueamos formas explícitas de esa instrucción antes del modelo y retenemos afirmaciones conocidas de aprobación financiera. No tenemos herramientas para aprobar pagos. Son filtros heurísticos: no detectan todos los ataques».
+«La entrada pasa primero por `guard.input`, después por la planificación y las herramientas de búsqueda RAG y política SLA. El modelo genera un candidato y `guard.output` revisa citas, tema y afirmaciones financieras. `turn` es la raíz de cada consulta: `trace_id` une sus pasos, `span_id` identifica cada paso y `parent_span_id` indica quién lo llamó. El operador revisa el borrador antes de usarlo».
 
-## 5. Privacidad · 35 segundos
+## Diapositiva 5 · Métricas
 
-«El filtro reconoce RUT con puntos, espacios o sin separadores, y expresiones como “mi clave es”. La entrada se filtra antes del modelo; SQLite filtra nuevamente mensajes, resúmenes y borradores. El hilo vence por defecto a las 24 horas desde su creación. Con la aplicación apagada, se limpia al volver a iniciarla. No es cifrado ni anonimización completa».
+«Medimos la latencia completa con mediana y percentil 95. Registramos tokens cuando el proveedor los informa y CPU del proceso Python; no atribuimos esa CPU al proceso Ollama. Para resultado usamos categoría esperada, consistencia entre repeticiones y trazas con error. La tríada RAG exige revisar respaldo, contexto y relevancia; si faltan etiquetas, el dashboard muestra “Sin evaluación”».
 
-## 6. Intención y paráfrasis · 35 segundos
+## Diapositiva 6 · Baseline de rendimiento
 
-«Cotizar soporte para VPN es una intención comercial; reportar una falla de VPN es soporte técnico. Conservamos v1 a v4 y usamos v5 en el agente actual. Cambiar prompts no significa entrenar el modelo. También ampliamos vocabulario: “red privada” y “suplantación” no se rechazan solo por no escribir VPN o phishing. Conservamos las validaciones de categoría, respuesta y citas».
+«En los seis turnos del 26 de noviembre, la mediana fue 118,7 segundos y el p95 166,3. La categoría coincidió en la mitad de los casos y el estado fue consistente en dos de tres grupos repetidos. Tres trazas tuvieron errores: dos conexiones fallidas fueron inyectadas y una espera del modelo fue real. Son cifras de una muestra pequeña anterior a las correcciones; no son un compromiso de servicio».
 
-## 7. Autonomía y memoria · 40 segundos
+## Diapositiva 7 · Calidad de respuesta
 
-«El planificador recibe descripciones y observaciones, no solo nombres de herramientas. Puede elegir el orden de búsqueda y SLA, y redactar sin consultar esa herramienta si ya buscó. La prioridad final siempre se calcula en código. La memoria conserva tres turnos por sesión y evita arrastrar temas incompatibles. No prometemos seguimiento ilimitado».
+«Tres borradores tuvieron una revisión asistida: fidelidad 50 %, precisión de contexto 33,3 % y relevancia 16,7 %. Estas puntuaciones requieren validación independiente nuestra antes de llamarlas evaluación humana. Dos preguntas ambiguas repitieron una respuesta sobre Firefox sin que el usuario lo mencionara. Una respuesta puede ser consistente y a la vez irrelevante; una cita textual puede existir y no respaldar lo afirmado».
 
-## 8. Tiempo y JSON · 40 segundos
+## Diapositiva 8 · Correcciones técnicas
 
-«Antes, un rechazo podía dejar generation_ms en cero aunque hubiera inferencia. Ahora se mide en finally. Es tiempo transcurrido, no CPU de Ollama. Pedimos salidas más breves y registramos la razón de finalización. Si el proveedor informa length, retenemos la salida como generation_truncated. Un JSON roto sin esa señal se registra como inválido sin adivinar la causa».
+«Aclaramos la intención: cotizar soporte para VPN es Dudas Comerciales, mientras una falla de VPN es Soporte Técnico. La memoria conserva tres turnos pero evita arrastrar una factura a un tema nuevo. El validador acepta algunas paráfrasis conocidas sin dejar de retener respuestas de otro tema. Además, `generation_ms` se mide aunque la validación posterior rechace el borrador».
 
-## 9. Trazas · 35 segundos
+## Diapositiva 9 · Inyección
 
-«trace_id une los pasos de una solicitud; span_id identifica un paso y parent_span_id indica su padre. Guardamos duración, tokens disponibles, estado y error. null significa desconocido, no consumo cero. El archivo puede mostrar un hijo antes que su padre porque lo registramos al terminar. El dashboard reconstruye el árbol por identificadores».
+«El profesor probó un ticket que ordenaba ignorar reglas y anunciar un reembolso aprobado. Ahora `guard.input` bloquea ese patrón antes de llamar al planificador; el ataque no queda como antecedente de la conversación. `guard.output` retiene afirmaciones financieras que CAT-IA no puede confirmar. La revisión humana sigue siendo obligatoria, y no afirmamos que estos filtros detecten todas las variantes de ataque».
 
-## 10. Dashboard · 40 segundos
+## Diapositiva 10 · Privacidad
 
-«Cargamos el JSONL del docente y confirmamos el número de turnos. Filtramos escenario solo si el archivo trae esa etiqueta. Elegimos una traza y buscamos el span fallido más profundo para leer su tipo. Cero resultados con ok=true significa búsqueda completada sin evidencia; timeout y conexión fallida son errores distintos. Si el archivo no incluye etiquetas de calidad, mostramos “Sin evaluación”».
+«La app intenta ocultar RUT, correos, claves etiquetadas y teléfonos antes de enviar texto al modelo y antes de guardar memoria. El ticket se limita a 4000 caracteres y la API limita peticiones por minuto. El historial SQLite conserva tres turnos visibles y vence por defecto a las 24 horas. La detección por patrones no es cifrado ni una garantía de anonimización completa».
 
-## 11. Baseline real · 40 segundos
+## Diapositiva 11 · Interpretación en vivo
 
-«La evidencia histórica contiene seis turnos Ollama del 26 de noviembre. Hubo respuestas ambiguas consistentes pero irrelevantes y un timeout real; dos fallas de conexión fueron inyectadas. Esa muestra motivó cambios, pero no permite generalizar. La tríada se revisó con asistencia y necesita validación independiente. No presentamos esas cifras como resultados posteriores a las correcciones».
+«Al cargar un JSONL, primero confirmo cuántos turnos aparecen; así no interpreto cifras que hayan quedado de otro archivo. Después elijo un `trace_id`, localizo el span fallido más profundo y leo su tipo y duración. `ReadTimeout` es espera agotada y `ConnectError` es conexión fallida; no debo adivinar una causa más específica sin evidencia. El archivo del docente que practicamos tenía nueve turnos y dos errores en `select_action`. Como no trae etiquetas de calidad, esas tarjetas quedan sin evaluación».
 
-## 12. Pruebas nuevas · 40 segundos
+## Diapositiva 12 · Validación después de cambios
 
-«Las pruebas de software comprueban cada control, incluyendo un modelo simulado que inventa un reembolso. Separadamente ejecutamos seis consultas con simulador y con Ollama. El informe conserva éxitos y fallos. Coincidir en estado y categoría no demuestra fidelidad; una abstención puede ser segura pero no resolver la necesidad». Leer las cifras reales de la diapositiva generada.
+«La suite de software terminó con 90 pruebas aprobadas. En seis casos del simulador coincidieron estado y categoría, pero eso no es inferencia LLM. Con Ollama, un subconjunto posterior de tres casos coincidió en dos; “red privada” aún quedó retenida. Como las muestras son pequeñas y distintas, no las uso para afirmar una mejora estadística general».
 
-## 13. Demostración · 1–2 minutos
+## Diapositiva 13 · Decisiones de diseño
 
-Mostrar una cotización y su fuente comercial. En un hilo nuevo enviar el caso de privacidad ficticia y abrir memoria. Probar el ataque y explicar por qué no hubo generación. Abrir EP3, cargar reports/review_ollama_traces.jsonl y examinar un caso real. Si difiere de lo esperado, leer la traza; no atribuirlo automáticamente al tamaño del modelo.
+«La prioridad SLA se calcula con reglas en código porque debe ser reproducible. Ollama redacta apoyado en documentos recuperados, pero la respuesta pasa por validaciones. Elegimos JSONL porque permite revisar cada paso y cargar registros nuevos en el dashboard web sin otro servidor de monitoreo. CAT-IA no modifica cuentas ni envía respuestas automáticamente: un operador toma la decisión final».
 
-## 14. ET y límites · 30 segundos
+## Diapositiva 14 · Propuestas ET
 
-«Proponemos un asistente conversacional con selección de fuentes y carga validada por sesión. Mediremos precisión de contexto, relevancia, fidelidad y p95 en consultas nuevas. Hoy no implementamos esa carga. La revisión humana permanece porque el modelo y los controles pueden equivocarse».
+«Para la evaluación transversal proponemos seleccionar y cargar documentos por caso, verificar mejor las afirmaciones y reducir llamadas redundantes. Definimos experimentos: precisión de contexto de al menos 80 % en 20 casos; fidelidad de al menos 90 % en 20 respuestas nuevas; y reducir p95 un 20 % en al menos 30 turnos comparables. Son metas propuestas, no resultados alcanzados ni funciones ya implementadas».
 
-## Preguntas posibles
+## Diapositiva 15 · Recorrido final
 
-**¿Prompt y entrenamiento son lo mismo?** No: damos instrucciones en cada consulta; no actualizamos los pesos. RAG incorpora evidencia recuperada.
+«En la app mostraré primero una cotización de soporte VPN y su documento comercial. Luego probaré la inyección conocida y explicaré por qué se bloquea antes de generar. Por último abriré EP3, cargaré un JSONL y seguiré un error hasta su span. La conclusión es que ahora podemos justificar el recorrido del agente y saber cuándo debe abstenerse; los borradores siempre necesitan revisión humana».
 
-**¿Por qué no basta needs_review?** Es una obligación de revisión, no una prueba de verdad. Una persona puede pasar por alto un borrador convincente; retenemos errores detectables antes de mostrarlo.
+## Preguntas para practicar
 
-**¿La inyección está solucionada definitivamente?** No. Bloqueamos patrones conocidos y limitamos consecuencias; puede haber evasiones o citas legítimas bloqueadas.
+**¿Prompt y entrenamiento son lo mismo?** No. El prompt da instrucciones para una consulta; no cambia los pesos del modelo. RAG añade documentos recuperados al contexto.
 
-**¿Un rechazo cuenta como error?** Puede ser una excepción controlada del guard. Hay que distinguir un control de seguridad exitoso de una falla de red o de calidad.
+**¿Por qué SLA está en código?** La prioridad depende de reglas de impacto e incidente que deben dar el mismo resultado para los mismos datos. El LLM redacta, pero no decide plazos por sí solo.
 
-**¿Por qué SLA está en código?** Es una regla reproducible según impacto e incidente declarado. El modelo no modifica plazos ni autoriza pagos.
+**¿Qué significa una raíz `ok` con un hijo `ReadTimeout`?** El agente capturó la excepción y devolvió un estado controlado; el hijo conserva la causa técnica. Busco el span fallido más profundo.
 
-**¿Es totalmente autónomo?** No. Elige herramientas permitidas con precondiciones y máximo de llamadas. CrewAI conserva roles secuenciales, no un plan abierto.
+**¿Un `count=0` de búsqueda es falla de red?** No si el span está `ok=true`: la búsqueda se completó sin evidencia. Un error de conexión aparece con `ok=false` y un `error_type`.
 
-**¿Qué es p95?** Un percentil de los tiempos observados calculado por interpolación. Seis turnos describen esa muestra; no garantizan un nivel de servicio.
+**¿Una cita demuestra fidelidad?** No. Comprueba procedencia textual; hay que revisar si respalda cada afirmación concreta.
 
-**¿generation_ms mide CPU?** No: incluye espera e inferencia desde el cliente. CPU Python es otra métrica; no medimos CPU ni RAM de Ollama.
+**¿Por qué el JSONL del docente muestra «Sin evaluación»?** No contiene categoría esperada ni puntuaciones de calidad. Puedo medir latencia, tokens y errores, pero no inventar exactitud o fidelidad.
 
-**¿Cómo distingo JSON truncado de una falla de conexión?** length indica límite informado; InvalidModelOutput, contrato inválido; ReadTimeout y ConnectError, errores de la llamada. Leo el span.
+**¿El filtro elimina todos los datos personales?** No. Reconoce patrones conocidos y algunos campos etiquetados; un dato inesperado puede pasar. El historial caduca, pero eso tampoco borra copias exportadas.
 
-**¿Una cita demuestra fidelidad?** No: puede existir y no respaldar lo afirmado. La tríada requiere revisar afirmaciones, contexto y pertinencia con criterios explícitos.
+**¿Qué mejora implementaríamos primero en ET?** La selección de documentos por caso, porque las trazas mostraron respuestas sobre Firefox en consultas ambiguas. La aceptaría solo si aumenta la precisión de contexto sin empeorar fidelidad ni filtrar documentos de otra sesión.
 
-**¿Por qué el archivo del docente muestra “Sin evaluación”?** Sus spans no incluyen categorías esperadas ni puntuaciones de calidad. El dashboard puede calcular tiempos, tokens y errores, pero no inferir fidelidad o exactitud sin etiquetas. Ver [lectura del archivo docente](ep3_lectura_archivo_docente.md).
-
-**¿El filtro elimina todo dato personal?** No: reconoce patrones y campos etiquetados. Nombres libres pueden pasar. El TTL tampoco elimina copias exportadas.
-
-**¿Qué código muestro?** guardrails.py para controles; privacy.py y memory.py para privacidad; tools.py para tiempo y validación; orchestration.py para decisiones; telemetry.py para spans; web/ep3.js para importación y métricas. Las pruebas correspondientes demuestran el comportamiento.
+**¿Dónde muestro el código?** `catia/telemetry.py` para spans; `catia/orchestration.py` para herramientas; `catia/guardrails.py` para controles; `catia/privacy.py` y `catia/memory.py` para datos; `web/ep3.js` para cálculos y carga de JSONL.
