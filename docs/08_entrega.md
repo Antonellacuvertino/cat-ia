@@ -1,4 +1,6 @@
-# Preparación de la entrega
+# Preparación de la entrega EA1 (documento histórico)
+
+Este documento conserva la fecha y el procedimiento de la primera evaluación. Para EP3 usa el [README actual](../README.md), el [índice EP3](indice.md) y la pauta `EP3_ISY0101_Estudiante-1.pdf` entregada por el docente. La fecha de EA1 indicada más abajo no es la fecha de entrega EP3.
 
 Autoras: Antonella Cuvertino y Miriam Hammami.
 

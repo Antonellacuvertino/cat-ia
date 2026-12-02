@@ -2,6 +2,8 @@
 
 Primero ejecuta `iniciar.bat` y abre http://127.0.0.1:8000. Para practicar sin esperas usa `CATIA_PROVIDER=demo` en `.env` y reinicia. El banner debe decir simulación. Para inferencia real usa `ollama`, inicia el servidor local y comprueba la URL de `.env`. Nunca presentes el simulador como IA real. Reinicia la API después de actualizar código.
 
+En el equipo con Ollama portátil de `.tools/`, abre primero `iniciar_modelo_local.bat` y después `iniciar.bat`; `.env` debe apuntar a `http://127.0.0.1:11435`. Una prueba real de cotización el 01/12/2026 produjo un borrador comercial con fuente en unos 51 segundos. Es una observación aislada, no un tiempo garantizado. Prepara el JSONL para mostrar observabilidad sin esperar una nueva inferencia durante toda la exposición.
+
 Cada integrante practica el recorrido completo. Antes de un caso independiente, pulsa **Borrar hilo**. Para la prueba de continuidad conserva el mismo hilo y activa **Usar antecedentes**. Revisa estado, aviso, borrador, fuentes, herramientas y memoria.
 
 ## Consultas para copiar

@@ -1,6 +1,6 @@
 # Índice para revisar CAT-IA
 
-Comienza por la [bitácora EA1–EP3](bitacora_evolucion_EA1_EP3.md): describe las sesiones de trabajo reconstruidas desde commits y evidencias. Luego abre la [presentación EP3](presentacion_EP3_CAT-IA.pdf) y el [recorrido de prueba](ep3_pruebas_en_clase.md). El código actual está en `catia/`, `web/` y `prompts/v5.txt`.
+Comienza por la [bitácora EA1–EP3](bitacora_evolucion_EA1_EP3.md): describe las sesiones de trabajo reconstruidas desde commits y evidencias. Luego abre la [presentación EP3](presentacion_EP3_CAT-IA.pdf), el [recorrido de prueba](ep3_pruebas_en_clase.md) y la [lectura del JSONL del docente](ep3_lectura_archivo_docente.md). El código actual está en `catia/`, `web/` y `prompts/v5.txt`.
 
 | Material | EA1 | EP2 | EP3 actual |
 |---|---|---|---|

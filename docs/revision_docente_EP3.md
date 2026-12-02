@@ -31,7 +31,7 @@ Las pruebas automatizadas aíslan los controles mediante simulador y dobles HTTP
 
 ## Resultado ejecutado y pendiente
 
-La suite completa terminó con **85 pruebas aprobadas**. Los seis casos demo coinciden con estado y categoría esperados y el navegador reprodujo los seis e importó las trazas reales (`reports/browser_teacher_review.json`). Es verificación funcional, no calidad de un LLM.
+La suite completa terminó con **90 pruebas aprobadas** al 01/12/2026. Los seis casos demo coinciden con estado y categoría esperados y el navegador reprodujo los seis e importó las trazas reales (`reports/browser_teacher_review.json`). Es verificación funcional, no calidad de un LLM. El importador del archivo del docente tiene además una prueba de frontend con Node (`tests/check_ep3_dashboard_import.js`).
 
 La primera ejecución Ollama de seis casos se conserva en `reports/review_ollama_pre_refinement.json` y su JSONL: un bloqueo correcto, tres retenciones temáticas y dos errores del proveedor. Motivó aceptar acciones procedimentales sin palabra literal, reconocer «equipo comercial» y evitar planificar con el LLM una consulta sin dominio.
 

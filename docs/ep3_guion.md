@@ -40,7 +40,7 @@ Este guion acompaña las 14 diapositivas de docs/presentacion_EP3_CAT-IA.pdf. Ca
 
 ## 10. Dashboard · 40 segundos
 
-«Cargamos el JSONL del docente, filtramos escenario y elegimos una traza. Buscamos el span fallido más profundo y leemos tipo y mensaje. Cero resultados con ok=true significa búsqueda completada sin evidencia. Bloqueo de seguridad, timeout y conexión fallida son distintos, aunque todos puedan terminar en abstención».
+«Cargamos el JSONL del docente y confirmamos el número de turnos. Filtramos escenario solo si el archivo trae esa etiqueta. Elegimos una traza y buscamos el span fallido más profundo para leer su tipo. Cero resultados con ok=true significa búsqueda completada sin evidencia; timeout y conexión fallida son errores distintos. Si el archivo no incluye etiquetas de calidad, mostramos “Sin evaluación”».
 
 ## 11. Baseline real · 40 segundos
 
@@ -79,6 +79,8 @@ Mostrar una cotización y su fuente comercial. En un hilo nuevo enviar el caso d
 **¿Cómo distingo JSON truncado de una falla de conexión?** length indica límite informado; InvalidModelOutput, contrato inválido; ReadTimeout y ConnectError, errores de la llamada. Leo el span.
 
 **¿Una cita demuestra fidelidad?** No: puede existir y no respaldar lo afirmado. La tríada requiere revisar afirmaciones, contexto y pertinencia con criterios explícitos.
+
+**¿Por qué el archivo del docente muestra “Sin evaluación”?** Sus spans no incluyen categorías esperadas ni puntuaciones de calidad. El dashboard puede calcular tiempos, tokens y errores, pero no inferir fidelidad o exactitud sin etiquetas. Ver [lectura del archivo docente](ep3_lectura_archivo_docente.md).
 
 **¿El filtro elimina todo dato personal?** No: reconoce patrones y campos etiquetados. Nombres libres pueden pasar. El TTL tampoco elimina copias exportadas.
 
